@@ -12,6 +12,11 @@ MAX_ACCESS_TOKEN_EXPIRE_MINUTES = 7 * 24 * 60
 # Tras estos fallos con un mismo correo, no se admiten más intentos durante el bloqueo.
 MAX_FAILED_LOGINS = 5
 LOGIN_LOCK_MINUTES = 15
+# Descargas de detalles (POST /games/{id}/details) que un usuario puede provocar por ventana.
+MAX_DETAILS_REQUESTS = 20
+DETAILS_WINDOW_MINUTES = 60
+# Cuánto espera una petición a que otra termine de descargar los detalles del mismo juego.
+DETAILS_LOCK_TIMEOUT_SECONDS = 10
 
 
 @dataclass(frozen=True)
