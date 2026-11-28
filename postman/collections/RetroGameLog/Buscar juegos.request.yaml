@@ -1,0 +1,23 @@
+$kind: http-request
+description: >-
+  Busca un juego de ejemplo por título (sin acentos). Comprueba la forma del resultado y guarda su
+  ID. No depende de que la base solo tenga datos de ejemplo.
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=canon%20espacial'
+order: 9200
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: página de juegos con su forma', function () {
+          pm.response.to.have.status(200);
+          const cuerpo = pm.response.json();
+          const conDetalles = cuerpo.items.find((j) => j.title === 'Cañón Espacial');
+          pm.expect(conDetalles).to.exist;
+          const juego = conDetalles;
+          pm.expect(juego).to.have.all.keys('id', 'title', 'platform', 'release_year', 'icon_url');
+          pm.expect(juego.platform).to.have.all.keys('id', 'name', 'short_name');
+          const titulos = cuerpo.items.map((j) => j.title);
+          pm.expect(titulos).to.eql([...titulos].sort((a, b) => a.localeCompare(b, 'es')));
+          pm.collectionVariables.set('juegoId', String(conDetalles.id));
+      });
+    language: text/javascript

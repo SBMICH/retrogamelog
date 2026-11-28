@@ -1,0 +1,12 @@
+$kind: http-request
+description: Descargar detalles exige iniciar sesión.
+method: POST
+url: '{{baseUrl}}/api/v1/games/{{sinDetallesId}}/details'
+order: 9900
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('401: hace falta iniciar sesión', function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript

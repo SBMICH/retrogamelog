@@ -67,6 +67,15 @@ jobs:
         run: |
           alembic upgrade head
 
+      - name: Cargar los datos de ejemplo
+        # Juegos y consolas inventados (fuente "ejemplo"): la coleccion busca sobre ellos y no
+        # necesita la clave de RetroAchievements. El comando solo corre contra una base local.
+        working-directory: backend
+        env:
+          APP_ENV: development
+        run: |
+          python -m app.seeds.example_games
+
       - name: Arrancar la API
         working-directory: backend
         run: |

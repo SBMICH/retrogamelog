@@ -1,0 +1,15 @@
+$kind: http-request
+description: Filtros combinados. Usa el ID de género que guardó la petición Generos.
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=ping%C3%BCino&year=1997&genre_id={{generoId}}'
+order: 9500
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: plataformas de 1997', function () {
+          pm.response.to.have.status(200);
+          const cuerpo = pm.response.json();
+          pm.expect(cuerpo.items.map((j) => j.title)).to.include.members(['El Pingüino Aventurero', 'Pingüino Gigante']);
+          pm.expect(cuerpo.items.every((j) => j.release_year === 1997)).to.be.true;
+      });
+    language: text/javascript

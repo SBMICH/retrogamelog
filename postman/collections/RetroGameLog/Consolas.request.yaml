@@ -1,0 +1,19 @@
+$kind: http-request
+description: Lista pública de consolas, ordenada por nombre. Necesita los datos de ejemplo cargados.
+method: GET
+url: '{{baseUrl}}/api/v1/platforms'
+order: 9000
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: lista de consolas ordenada por nombre', function () {
+          pm.response.to.have.status(200);
+          const cuerpo = pm.response.json();
+          pm.expect(cuerpo).to.include.keys('items', 'total', 'page', 'size');
+          pm.expect(cuerpo.page).to.eql(1);
+          pm.expect(cuerpo.size).to.eql(20);
+          pm.expect(cuerpo.total).to.be.at.least(3);
+          const nombres = cuerpo.items.map((c) => c.name);
+          pm.expect(nombres).to.eql([...nombres].sort((a, b) => a.localeCompare(b, 'es')));
+      });
+    language: text/javascript
