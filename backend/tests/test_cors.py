@@ -23,6 +23,40 @@ def test_origen_desconocido_no_recibe_la_cabecera():
     assert "access-control-allow-origin" not in response.headers
 
 
+def test_origen_permitido_puede_leer_retry_after():
+    response = client.get("/health", headers={"Origin": ORIGEN_PERMITIDO})
+
+    expuestas = [h.strip().lower() for h in response.headers["access-control-expose-headers"].split(",")]
+    assert expuestas == ["retry-after"]
+
+
+def test_origen_desconocido_no_puede_leer_retry_after():
+    response = client.get("/health", headers={"Origin": ORIGEN_DESCONOCIDO})
+
+    # Starlette añade Access-Control-Expose-Headers a toda petición con Origin, pero sin
+    # Access-Control-Allow-Origin el navegador bloquea la respuesta y no deja leer nada.
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_el_429_del_bloqueo_lleva_retry_after_y_lo_expone(db):
+    registro = client.post(
+        "/api/v1/auth/register",
+        json={"email": "ana@example.com", "username": "ana", "password": "retro-llave-42"},
+    )
+    assert registro.status_code == 201
+    login = {"username": "ana@example.com", "password": "no-es-la-clave-1"}
+    headers = {"Origin": ORIGEN_PERMITIDO}
+    for _ in range(5):
+        assert client.post("/api/v1/auth/login", data=login, headers=headers).status_code == 401
+
+    response = client.post("/api/v1/auth/login", data=login, headers=headers)
+
+    assert response.status_code == 429
+    assert int(response.headers["retry-after"]) > 0
+    assert "retry-after" in response.headers["access-control-expose-headers"].lower()
+    assert response.headers["access-control-allow-origin"] == ORIGEN_PERMITIDO
+
+
 def test_peticion_previa_de_origen_permitido_es_aceptada():
     response = client.options(
         "/health",

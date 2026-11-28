@@ -6,7 +6,7 @@ Aplicación React (TypeScript) creada con Vite. Pantallas actuales: inicio (esta
 - **Tema:** verde, en claro y oscuro (`docs/diseno-visual.md`). Sigue la preferencia del sistema; el interruptor "Modo oscuro" guarda la elección en `localStorage` (clave `rgl.theme`; no es un dato sensible).
 - **Letras:** paquetes de Fontsource (`@fontsource/krona-one`, `literata`, `ibm-plex-mono`), servidas desde el propio sitio. Caveat se instalará cuando haya notas del diario.
 - **Cabecera y sesión:** la cabecera muestra "Mi cuenta / Cerrar sesión" mientras haya un token guardado, aunque ya haya caducado, hasta que se visita `#/cuenta` y la API responde 401 (comportamiento aceptado en la v0.1).
-- **Retry-After:** el backend aún no expone la cabecera `Retry-After` por CORS, así que en el navegador llega vacía. Mientras tanto el 429 dice "bloqueado hasta 15 minutos"; cuando la cabecera llegue, mostrará los minutos exactos (ya está implementado y probado).
+- **Retry-After:** el backend la expone por CORS (`expose_headers=["Retry-After"]`, issue #48), así que el aviso del 429 muestra los minutos exactos que faltan. "Bloqueado hasta 15 minutos" queda solo como respaldo cuando la cabecera no llega.
 - **Rutas:** enrutado mínimo por `#` (`#/entrar`, `#/registro`, `#/cuenta`), sin dependencias.
 - **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci --ignore-scripts` (ningún paquete ejecuta scripts al instalarse), `npm test` y `npm run build` en cada PR.
 

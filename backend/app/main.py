@@ -26,6 +26,8 @@ def create_app() -> FastAPI:
         allow_origins=get_cors_origins(),
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
+        # Sin esto el navegador no deja leer Retry-After del 429 del bloqueo por intentos fallidos.
+        expose_headers=["Retry-After"],
     )
 
     @app.get("/health", tags=["sistema"])
