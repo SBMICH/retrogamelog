@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  Borra la entrada manual. El estado del juego no cambia.
+method: DELETE
+url: '{{baseUrl}}/api/v1/me/log/{{entradaId}}'
+order: 11200
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('204: entrada borrada', function () {
+          pm.response.to.have.status(204);
+      });
+    language: text/javascript

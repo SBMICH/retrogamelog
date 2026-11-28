@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  Quita el juego con su historial.
+method: DELETE
+url: '{{baseUrl}}/api/v1/me/games/{{registroId}}'
+order: 11400
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('204: juego quitado', function () {
+          pm.response.to.have.status(204);
+      });
+    language: text/javascript

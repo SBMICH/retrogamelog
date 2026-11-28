@@ -180,6 +180,17 @@ Los datos están en `app/seeds/catalog.json`. Para añadir un modelo o un emulad
    - Emuladores: el nombre como lo escribe el proyecto. Los núcleos de RetroArch van como `"RetroArch (Núcleo)"`.
 3. Ejecuta el comando. Si el archivo tiene un error (JSON inválido, entradas repetidas, textos vacíos o demasiado largos), lo indica y no carga nada.
 
+## Mi registro e historial
+
+Rutas bajo `/api/v1/me/games` y `/api/v1/me/log` (H4 a H7; contrato en `../docs/endpoints.md`). Todas exigen sesión y filtran por el usuario autenticado: lo ajeno responde 404.
+
+- **Dónde está cada cosa.** Rutas en `app/api/routes/me_games.py` y `me_log.py`; esquemas de entrada y salida en `app/schemas/user_games.py`; reglas en `app/services/user_games.py` (la tabla de transiciones de estado, el límite de fechas y las altas). Los tests están en `tests/test_transiciones.py` (las 17 filas de la tabla), `test_me_games.py` y `test_me_log.py`, con ayudas en `registro_fakes.py`.
+- **Transiciones.** `transition_kind(anterior, nuevo)` devuelve la entrada de historial que crea cada cambio de estado (o `None`). Agregar un juego y cambiar su estado la usan; las entradas manuales (`POST .../log`) no.
+- **Concurrencia.** Agregar el mismo juego dos veces lo resuelve la restricción única `(user_id, game_id)`: la segunda petición recibe un error de la base que la ruta convierte en 409. Cambiar el estado toma `SELECT ... FOR UPDATE` sobre la fila del juego, así que dos cambios simultáneos se ejecutan uno tras otro y el segundo ve el estado ya cambiado (sin entrada duplicada). Las altas de historial toman un bloqueo compartido (`FOR KEY SHARE`) para que el juego no se borre justo en medio.
+- **Fechas.** Hasta mañana en UTC (`latest_allowed_date()`); más allá, 422. Los tests fijan "hoy" reemplazando `app.services.user_games.utc_today`.
+- **Notas.** Máximo 5000 caracteres (`MAX_NOTE_LENGTH`) y sin caracteres nulos, comprobado solo en la API. Los 422 de la API nunca repiten lo recibido, así que una nota rechazada no vuelve en el error. El listado no incluye las notas (`has_notes` avisa si existen); solo el detalle las devuelve.
+- **Borrado.** `DELETE /me/games/{id}` es una sola sentencia; el historial y las configuraciones se borran por `ON DELETE CASCADE` de la base.
+
 ## Catálogo: búsqueda y fichas
 
 Rutas públicas (ver `../docs/endpoints.md`): `GET /api/v1/platforms`, `/genres`, `/device-models`, `/emulators`, `/games` (con `q`, `platform_id`, `genre_id` y `year`) y `/games/{id}`. Todos los listados usan la misma paginación (`app/api/pagination.py`): `page` desde 1, `size` de 1 a 100 (20 por defecto), respuesta `{items, total, page, size}`, y 422 fuera de rango.

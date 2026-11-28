@@ -1,0 +1,28 @@
+$kind: http-request
+description: >-
+  El mismo juego otra vez: 409 y el registro original no cambia.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 10200
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{juegoId}},
+      "status": "completed"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('409: ya está en mi registro', function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript

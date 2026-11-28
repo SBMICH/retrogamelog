@@ -1,0 +1,37 @@
+$kind: http-request
+description: >-
+  Pasa el juego a Terminado con su fecha: crea la entrada completed. La prioridad y la
+  calificación no cambian.
+method: PATCH
+url: '{{baseUrl}}/api/v1/me/games/{{registroId}}'
+order: 10500
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "completed",
+      "status_date": "2024-04-10"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: terminado, con su entrada y lo demás intacto', function () {
+          pm.response.to.have.status(200);
+          const registro = pm.response.json();
+          pm.expect(registro.status).to.eql('completed');
+          pm.expect(registro.priority).to.eql(2);
+          pm.expect(registro.rating).to.eql(7);
+          pm.expect(registro.log.map((e) => [e.kind, e.entry_date])).to.eql([
+              ['completed', '2024-04-10'],
+              ['started', '2024-03-02'],
+          ]);
+      });
+    language: text/javascript

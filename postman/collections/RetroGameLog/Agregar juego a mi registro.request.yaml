@@ -1,0 +1,41 @@
+$kind: http-request
+description: >-
+  Agrega a mi registro el juego de ejemplo encontrado por Buscar juegos, como Jugando desde una
+  fecha pasada, con calificación, nota y prioridad. Guarda el ID del registro.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 10100
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{juegoId}},
+      "status": "playing",
+      "status_date": "2024-03-02",
+      "rating": 7,
+      "notes": "Nota privada de prueba",
+      "priority": 2
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: agregado, con la entrada started de esa fecha', function () {
+          pm.response.to.have.status(201);
+          const registro = pm.response.json();
+          pm.expect(registro.status).to.eql('playing');
+          pm.expect(registro.rating).to.eql(7);
+          pm.expect(registro.priority).to.eql(2);
+          pm.expect(registro.notes).to.eql('Nota privada de prueba');
+          pm.expect(registro.game.title).to.eql('Cañón Espacial');
+          pm.expect(registro.log.map((e) => [e.kind, e.entry_date])).to.eql([['started', '2024-03-02']]);
+          pm.collectionVariables.set('registroId', String(registro.id));
+      });
+    language: text/javascript

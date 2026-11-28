@@ -1,0 +1,33 @@
+$kind: http-request
+description: >-
+  Enviar null borra la calificación y la nota, y no crea entradas de historial.
+method: PATCH
+url: '{{baseUrl}}/api/v1/me/games/{{registroId}}'
+order: 10600
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rating": null,
+      "notes": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: calificación y nota borradas, historial igual', function () {
+          pm.response.to.have.status(200);
+          const registro = pm.response.json();
+          pm.expect(registro.rating).to.be.null;
+          pm.expect(registro.notes).to.be.null;
+          pm.expect(registro.priority).to.eql(2);
+          pm.expect(registro.log).to.have.length(2);
+      });
+    language: text/javascript

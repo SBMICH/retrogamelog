@@ -29,6 +29,16 @@ Las peticiones se ejecutan en este orden:
 | Paginacion fuera de rango | 422 con `size=101` |
 | Ficha de un juego, Ficha inexistente | 200 con la ficha completa y 404 |
 | Detalles sin sesion, Detalles de un juego de ejemplo | 401 sin token; 200 sin llamada externa con un juego de ejemplo |
+| Mi registro sin sesion | 401 sin token |
+| Agregar juego a mi registro, Agregar juego repetido | 201 con su entrada `started` de fecha pasada (guarda `registroId`); 409 al repetirlo |
+| Calificacion fuera de rango, Fecha muy en el futuro | 422; el error no repite la nota enviada |
+| Cambiar estado a terminado, Borrar calificacion y nota | la entrada `completed` y la prioridad conservada; `null` borra sin crear historial |
+| Mi registro, Detalle de mi juego | el listado trae `has_notes` pero no la nota; el detalle trae el historial |
+| Agregar entrada al historial, Mi historial, Corregir entrada | entrada manual (guarda `entradaId`), filtros por tipo y fecha, corrección |
+| Borrar entrada, Borrar entrada otra vez | 204 y 404 |
+| Quitar juego de mi registro, Juego quitado | 204 y 404 |
+
+Las peticiones del registro usan el juego `Cañón Espacial` que guardó Buscar juegos y el usuario nuevo de cada ejecución, así que no chocan entre sí ni con ejecuciones anteriores. Lo ajeno (usuario A contra recursos de B) se prueba en pytest, no aquí.
 
 Las comprobaciones de juegos no suponen que la base solo tenga datos de ejemplo: buscan juegos concretos por título (por ejemplo `q=canon espacial`) y comprueban que los resultados los incluyen, en vez de exigir totales exactos. Así siguen pasando si además se importó el catálogo real de RetroAchievements.
 

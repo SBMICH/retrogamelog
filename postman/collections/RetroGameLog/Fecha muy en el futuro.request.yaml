@@ -1,0 +1,29 @@
+$kind: http-request
+description: >-
+  Una fecha más de un día en el futuro se rechaza con 422.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 10400
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{juegoId}},
+      "status": "completed",
+      "status_date": "2999-01-01"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('422: fecha demasiado en el futuro', function () {
+          pm.response.to.have.status(422);
+      });
+    language: text/javascript

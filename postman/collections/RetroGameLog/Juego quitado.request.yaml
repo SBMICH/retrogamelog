@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  El detalle de un juego quitado da 404.
+method: GET
+url: '{{baseUrl}}/api/v1/me/games/{{registroId}}'
+order: 11500
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('404: ya no está en mi registro', function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript

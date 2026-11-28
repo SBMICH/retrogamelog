@@ -1,0 +1,32 @@
+$kind: http-request
+description: >-
+  Corrige la fecha y la nota de la entrada.
+method: PATCH
+url: '{{baseUrl}}/api/v1/me/log/{{entradaId}}'
+order: 11100
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "entry_date": "2024-05-02",
+      "note": "Corregida"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: entrada corregida', function () {
+          pm.response.to.have.status(200);
+          const entrada = pm.response.json();
+          pm.expect(entrada.entry_date).to.eql('2024-05-02');
+          pm.expect(entrada.note).to.eql('Corregida');
+          pm.expect(entrada.kind).to.eql('note');
+      });
+    language: text/javascript

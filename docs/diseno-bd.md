@@ -255,6 +255,14 @@ Regla de negocio: al agregar un juego o cambiar su `status` en `user_games`, el 
 
 Las entradas de tipo `note` solo se crean a mano, con `POST /me/games/{id}/log`.
 
+Reglas que concreta la API (ver `endpoints.md`):
+
+- **Entradas manuales:** se permiten los cinco tipos. No cambian el `status` del juego y cuentan en las estadísticas por año igual que las automáticas.
+- **Fechas:** `status_date` y `entry_date` pueden ser pasadas. Se rechazan (422) si son posteriores a mañana, comparando con la fecha de hoy del servidor en UTC. Mañana se acepta, para quien está en una zona horaria por delante. Se comprueba solo en la API, no con una restricción de la base.
+- **Notas:** `user_games.notes` y `log_entries.note` admiten hasta 5000 caracteres y no pueden contener el carácter nulo (PostgreSQL no lo admite en un `text`). Se comprueba solo en la API (422); las columnas siguen siendo `text`, sin migración.
+- **Concurrencia:** la restricción única `(user_id, game_id)` es la que decide el 409 al agregar un juego; cambiar el estado bloquea la fila de `user_games` (`SELECT ... FOR UPDATE`) para que la transición se calcule una sola vez sobre el estado vigente.
+- **Editar o borrar una entrada** no cambia el `status` actual del juego. La tabla de arriba se aplica al estado del juego, no a las entradas que existan.
+
 ### devices
 Los dispositivos de cada usuario (H8).
 

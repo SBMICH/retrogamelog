@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  Borrarla de nuevo da 404.
+method: DELETE
+url: '{{baseUrl}}/api/v1/me/log/{{entradaId}}'
+order: 11300
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('404: ya no existe', function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript

@@ -1,0 +1,21 @@
+$kind: http-request
+description: >-
+  Detalle con el historial del juego.
+method: GET
+url: '{{baseUrl}}/api/v1/me/games/{{registroId}}'
+order: 10800
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: detalle con su historial', function () {
+          pm.response.to.have.status(200);
+          const registro = pm.response.json();
+          pm.expect(registro.log.map((e) => e.kind)).to.eql(['completed', 'started']);
+          pm.expect(registro.setups).to.eql([]);
+      });
+    language: text/javascript

@@ -83,19 +83,40 @@ Los juegos y consolas de la fuente `ejemplo` (datos inventados para desarrollo, 
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
 | GET | `/api/v1/me/games` | Sí | Mis juegos. Filtros: `status`, `platform_id`. Orden: `sort` (`updated`, `title`, `rating`, `priority`). Paginado |
-| POST | `/api/v1/me/games` | Sí | Agrega un juego a mi registro. Cuerpo: `game_id`, `status`, y opcionales `status_date` (fecha en que empezó, terminó o abandonó el juego; por defecto, hoy), `rating`, `notes`, `priority`. Crea la entrada de historial que corresponda (ver tabla de transiciones en `diseno-bd.md`). 409 si ya lo tengo |
+| POST | `/api/v1/me/games` | Sí | Agrega un juego a mi registro. Cuerpo: `game_id`, `status`, y opcionales `status_date` (fecha en que empezó, terminó o abandonó el juego; por defecto, hoy), `rating`, `notes`, `priority`. Crea la entrada de historial que corresponda (ver tabla de transiciones en `diseno-bd.md`). 201 con el detalle; 404 si el juego no existe; 409 si ya lo tengo (también con peticiones simultáneas) |
 | GET | `/api/v1/me/games/{user_game_id}` | Sí | Detalle de un juego de mi registro, con su historial y sus configuraciones |
 | PATCH | `/api/v1/me/games/{user_game_id}` | Sí | Cambia estado, calificación, notas o prioridad. Si cambia `status`, acepta `status_date` (por defecto, hoy) y crea la entrada de historial que indica la tabla de transiciones de `diseno-bd.md` |
-| DELETE | `/api/v1/me/games/{user_game_id}` | Sí | Quita el juego de mi registro, con su historial y configuraciones |
+| DELETE | `/api/v1/me/games/{user_game_id}` | Sí | Quita el juego de mi registro, con su historial y configuraciones. 204 |
+
+### Reglas del registro
+
+- **Campos:** `status` es `playing`, `backlog`, `completed` o `dropped`. `rating` es un entero de 1 a 10 (media estrella a cinco estrellas) y `priority` un entero de 1 (alta) a 3 (baja); solo se aceptan enteros JSON (no `"5"`, `5.0` ni `true`). `notes` admite hasta 5000 caracteres y no puede contener el carácter nulo; una nota vacía (`""`) se guarda como `null` (sin nota), igual que la nota de una entrada del historial. Las fechas (`status_date`, `entry_date`) deben ser texto `AAAA-MM-DD`: un número o una fecha con hora (`2020-01-01T00:00:00`) es 422. Un campo desconocido en el cuerpo es 422.
+- **PATCH cambia solo lo enviado.** Un campo ausente no se toca. `rating`, `notes` y `priority` aceptan `null` para borrarse; `status` no (422). `status_date` solo se puede enviar junto con `status` (incluso `status_date: null` sin `status` es 422); si el estado enviado es el que ya tiene el juego, no pasa nada (ni entrada ni fecha). Un PATCH vacío responde 200 sin cambios.
+- **Cambiar solo `rating`, `notes` o `priority` no crea entradas de historial**, y la prioridad se conserva al cambiar de estado.
+- **Cambios simultáneos de estado:** la fila del juego se bloquea mientras se cambia, así que dos peticiones a la vez crean la entrada de la tabla de transiciones una sola vez. Agregar el mismo juego dos veces a la vez da un 201 y un 409 (lo garantiza la restricción única de la base de datos).
+- **Fechas (`status_date`, y las del historial):** pueden ser pasadas. Se rechazan con 422 si superan **mañana** según la fecha de hoy del servidor en UTC (más de un día en el futuro); mañana se acepta, para quien está en una zona horaria por delante. Sin fecha, se usa la de hoy (UTC).
+- **Listado:** cada elemento trae `id`, `game` (`id`, `title`, `platform`, `release_year`, `icon_url`), `status`, `rating`, `priority`, `has_notes`, `created_at` y `updated_at`. No incluye la nota (puede ser larga): `has_notes` indica si existe, y la nota se lee en el detalle. El detalle añade `notes`, `log` (historial, de lo más reciente a lo más antiguo) y `setups` (configuraciones).
+- **Orden (`sort`):** `updated` (por defecto) lo último cambiado primero; `title` de la A a la Z; `rating` la calificación más alta primero; `priority` la prioridad alta (1) primero. En `rating` y `priority`, los juegos sin valor van al final. El desempate es siempre por ID (en `updated`, el más reciente primero; en los demás, el más antiguo primero), así que las páginas no repiten ni se saltan juegos. `updated_at` cambia cuando cambia algo del juego (estado, calificación, nota o prioridad); las entradas de historial no lo mueven.
+- **Las notas** solo las ve su dueño. No aparecen en registros del servidor ni en los errores 422 (que no repiten lo enviado).
 
 ## Historial (H6)
 
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
 | GET | `/api/v1/me/log` | Sí | Mi historial completo en orden cronológico inverso. Filtros: `from`, `to` (fechas), `kind`. Paginado |
-| POST | `/api/v1/me/games/{user_game_id}/log` | Sí | Agrega una entrada manual (ej.: una rejugada o una nota con fecha) |
-| PATCH | `/api/v1/me/log/{entry_id}` | Sí | Corrige fecha o nota de una entrada |
-| DELETE | `/api/v1/me/log/{entry_id}` | Sí | Borra una entrada |
+| POST | `/api/v1/me/games/{user_game_id}/log` | Sí | Agrega una entrada manual (ej.: una rejugada o una nota con fecha). Cuerpo: `kind`, y opcionales `entry_date` (por defecto, hoy) y `note`. 201; 404 si el juego no está en mi registro |
+| PATCH | `/api/v1/me/log/{entry_id}` | Sí | Corrige fecha o nota de una entrada. Cuerpo: `entry_date` y/o `note` (`note: null` borra la nota; `entry_date` no puede ser `null`; el tipo no se cambia) |
+| DELETE | `/api/v1/me/log/{entry_id}` | Sí | Borra una entrada. 204 |
+
+### Reglas del historial
+
+- **Orden:** `entry_date` descendente y, a igual fecha, la entrada creada después primero (ID descendente). Es estable: las páginas no repiten ni se saltan entradas.
+- **Filtros:** `from` y `to` son fechas `YYYY-MM-DD` e incluyen los extremos; `kind` es uno de `started`, `completed`, `dropped`, `replayed`, `note`. Un valor mal formado es 422. Si `from` es posterior a `to`, la lista sale vacía (no es un error).
+- **Cada entrada** trae `id`, `kind`, `entry_date`, `note`, `created_at`, `user_game_id` y `game` (el mismo resumen del listado de mi registro, con su consola).
+- **Entradas manuales:** se permiten los cinco tipos y **no cambian el estado del juego** (una `completed` manual no lo pasa a terminado). Cuentan igual que las automáticas en las estadísticas por año (H9).
+- **Editar o borrar entradas no cambia el estado actual del juego**, ni el historial que crean los cambios futuros: la tabla de transiciones mira el estado del juego, no las entradas que queden.
+- **Fechas y notas:** las mismas reglas que en Mi registro (fecha hasta mañana UTC; nota de hasta 5000 caracteres).
+- Todo filtra por el usuario autenticado: una entrada o un juego ajeno responde 404.
 
 ## Dispositivos y configuraciones (H8)
 
