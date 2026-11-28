@@ -38,7 +38,9 @@ jobs:
 
       - name: Instalar dependencias
         # npm ci instala exactamente lo que fija package-lock.json.
-        run: npm ci
+        # --ignore-scripts: ningún paquete ejecuta scripts al instalarse.
+        # Ninguna dependencia los necesita en Linux (solo fsevents, de macOS).
+        run: npm ci --ignore-scripts
 
       - name: Ejecutar los tests
         run: npm test

@@ -114,7 +114,7 @@ async function toApiError(response: Response): Promise<ApiError> {
     message = "Hay datos que corregir.";
   }
   const header = response.headers?.get("Retry-After") ?? null;
-  const seconds = header === null ? NaN : Number(header);
+  const seconds = header === null ? Number.NaN : Number(header);
   return new ApiError(
     response.status,
     message,
