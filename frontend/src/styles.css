@@ -1,54 +1,313 @@
+/* Tema "Verde portátil" (docs/diseno-visual.md). Solo colores de la paleta. */
 :root {
-  --bg: #f6f5f1;
-  --fg: #1f2328;
-  --muted: #4b5563;
-  --card: #ffffff;
-  --border: #d0d7de;
-  --ok-bg: #dcfce7;
-  --ok-fg: #14532d;
-  --err-bg: #fee2e2;
-  --err-fg: #7f1d1d;
-  --wait-bg: #e5e7eb;
-  --wait-fg: #1f2937;
+  color-scheme: light;
+  --desk: #dfe5c6;
+  --dot: #b3c08c;
+  --sheet: #eef2da;
+  --sheet2: #d6deb3;
+  --raise: #c9d59e;
+  --rule: #a8b87c;
+  --edge: #1a3214;
+  --ink: #1a3214;
+  --ink2: #4d6631;
+  --mark: #306230;
+  --mark-ink: #e6f0bf;
+  --hi: #b8cc72;
+
+  --font-logo: "Krona One", Georgia, serif;
+  --font-read: "Literata", Georgia, serif;
+  --font-ui: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+
+/* Oscuro: por preferencia del sistema, salvo que se haya elegido claro a mano. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --desk: #0e170d;
+    --dot: #22331d;
+    --sheet: #152213;
+    --sheet2: #111c10;
+    --raise: #22381b;
+    --rule: #304a26;
+    --edge: #8fa96a;
+    --ink: #d4e6a0;
+    --ink2: #8fa96a;
+    --mark: #9bbc0f;
+    --mark-ink: #0f380f;
+    --hi: #2f4d1d;
+  }
+}
+
+/* Oscuro elegido con el interruptor. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #0e170d;
+  --dot: #22331d;
+  --sheet: #152213;
+  --sheet2: #111c10;
+  --raise: #22381b;
+  --rule: #304a26;
+  --edge: #8fa96a;
+  --ink: #d4e6a0;
+  --ink2: #8fa96a;
+  --mark: #9bbc0f;
+  --mark-ink: #0f380f;
+  --hi: #2f4d1d;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg);
-  color: var(--fg);
-  line-height: 1.5;
+  min-height: 100vh;
+  font-family: var(--font-read);
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  line-height: 1.55;
 }
 
-.page {
-  max-width: 40rem;
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { background: var(--hi); }
+
+:focus-visible {
+  outline: 2px dashed var(--mark);
+  outline-offset: 3px;
+}
+
+p { margin: 0 0 0.75rem; color: var(--ink2); }
+h1, h2 { font-family: var(--font-read); margin: 0; }
+
+.shell {
+  max-width: 44rem;
   margin: 0 auto;
-  padding: 3rem 1.25rem;
+  padding: 1rem;
 }
 
-h1 { font-size: 2.25rem; margin: 0 0 0.25rem; }
-h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
-p { color: var(--muted); }
+/* Barra superior */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.5rem 0 1rem;
+}
+.logo {
+  font-family: var(--font-logo);
+  font-size: 1.1rem;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
 
+.page { padding-bottom: 2rem; }
+.page-title { font-size: 1.6rem; margin-bottom: 0.5rem; }
+
+/* Ventana */
+.window {
+  background: var(--sheet);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--raise);
+  border-bottom: 2px solid var(--edge);
+  font-family: var(--font-ui);
+}
+.window-title { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 500; }
+.window-symbols {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+}
+/* El "□" se dibuja: IBM Plex Mono no lo trae en ningún subconjunto. */
+.window-box {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border: 2px solid var(--edge);
+}
+h1[tabindex="-1"]:focus { outline: none; }
+.mono { font-family: var(--font-ui); }
+.window-body { padding: 1.25rem; }
+
+/* Botones */
+.btn {
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--sheet2);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  transition: transform 100ms, box-shadow 100ms;
+}
+/* La elevación solo con puntero real: en pantallas táctiles el "hover" se queda pegado. */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 2px 2px 0 var(--edge);
+  }
+}
+.btn:active:not(:disabled) { transform: none; box-shadow: none; }
+/* Esperando respuesta: borde discontinuo, sin bajar la opacidad (se conserva el contraste). */
+.btn:disabled { cursor: progress; border-style: dashed; }
+.btn-primary { background: var(--mark); color: var(--mark-ink); }
+
+/* Interruptor */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0.25rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.switch-track {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  background: var(--sheet2);
+  transition: background 100ms;
+}
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--edge);
+  transition: transform 100ms, background 100ms;
+}
+.switch[aria-checked="true"] .switch-track { background: var(--mark); }
+.switch[aria-checked="true"] .switch-thumb {
+  transform: translateX(1.25rem);
+  background: var(--mark-ink);
+}
+
+/* Formularios */
+.form { display: grid; gap: 1rem; }
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.field input {
+  width: 100%;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--sheet2);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  padding: 0.55rem 0.7rem;
+  min-height: 2.75rem;
+}
+.field input[aria-invalid="true"] { border-style: dashed; }
+.field-hint {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+}
+.field-error {
+  margin: 0.4rem 0 0;
+  padding: 0.4rem 0.6rem 0.4rem 1.6rem;
+  background: var(--hi);
+  border-left: 4px solid var(--edge);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+.form-alert,
+.form-notice {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--hi);
+  color: var(--ink);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+.form-alert p { margin: 0 0 0.4rem; color: var(--ink); }
+.form-alert p:last-child { margin-bottom: 0; }
+.form-alert .btn { margin-top: 0.5rem; }
+.form-notice { background: var(--sheet2); }
+.form-switch { margin: 0; font-size: 0.95rem; }
+.form .btn { width: 100%; }
+
+/* Mi cuenta */
+.account-data { margin: 0; display: grid; gap: 0.25rem; }
+.account-data dt {
+  margin-top: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--ink2);
+}
+.account-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+/* Estado de la API */
 .api-status {
-  margin-top: 2rem;
-  padding: 1.25rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--rule);
 }
-
+.api-status h2 { font-family: var(--font-ui); font-size: 0.95rem; margin-bottom: 0.6rem; }
 .badge {
   display: inline-block;
   margin: 0;
-  padding: 0.25rem 0.75rem;
+  padding: 0.2rem 0.75rem;
+  border: 2px solid var(--edge);
   border-radius: 999px;
-  font-weight: 600;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
 }
-.badge-loading { background: var(--wait-bg); color: var(--wait-fg); }
-.badge-connected { background: var(--ok-bg); color: var(--ok-fg); }
-.badge-unavailable { background: var(--err-bg); color: var(--err-fg); }
-
+.badge-loading { background: var(--sheet2); }
+.badge-connected { background: var(--mark); color: var(--mark-ink); }
+.badge-unavailable { background: var(--hi); border-style: dashed; }
 .detail { margin: 0.75rem 0 0; font-size: 0.95rem; }
+
+/* Reducir movimiento: ninguna animación ni desplazamiento. */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .switch-track,
+  .switch-thumb { transition: none; }
+  .btn:hover:not(:disabled) { transform: none; box-shadow: none; }
+}
