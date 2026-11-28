@@ -11,6 +11,7 @@ Léelas antes de escribir código, según la tarea:
 - `docs/historias-de-usuario.md`: qué se construye y por versión.
 - `docs/diseno-bd.md`: tablas, restricciones, reglas de borrado y transiciones de estado.
 - `docs/endpoints.md`: rutas, convenciones, códigos de respuesta y decisiones de la API.
+- `docs/diseno-visual.md`: paleta, letras, piezas y movimiento de toda pantalla del frontend.
 - El issue de GitHub de la tarea: es el contrato. Sus criterios de aceptación definen "terminado".
 
 Si algo de los documentos es ambiguo o se contradice, no lo resuelvas en silencio: elige la opción más simple, anótalo y repórtalo al final.
