@@ -8,7 +8,7 @@ Aplicación React (TypeScript) creada con Vite. Pantallas actuales: inicio (esta
 - **Cabecera y sesión:** la cabecera muestra "Mi cuenta / Cerrar sesión" mientras haya un token guardado, aunque ya haya caducado, hasta que se visita `#/cuenta` y la API responde 401 (comportamiento aceptado en la v0.1).
 - **Retry-After:** el backend aún no expone la cabecera `Retry-After` por CORS, así que en el navegador llega vacía. Mientras tanto el 429 dice "bloqueado hasta 15 minutos"; cuando la cabecera llegue, mostrará los minutos exactos (ya está implementado y probado).
 - **Rutas:** enrutado mínimo por `#` (`#/entrar`, `#/registro`, `#/cuenta`), sin dependencias.
-- **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci`, `npm test` y `npm run build` en cada PR.
+- **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci --ignore-scripts` (ningún paquete ejecuta scripts al instalarse), `npm test` y `npm run build` en cada PR.
 
 ## Requisitos
 
