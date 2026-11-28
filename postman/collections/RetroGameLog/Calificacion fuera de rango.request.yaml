@@ -1,0 +1,31 @@
+$kind: http-request
+description: >-
+  Una calificación de 11 es 422, y el error no repite la nota enviada.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 10300
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{juegoId}},
+      "status": "backlog",
+      "rating": 11,
+      "notes": "Nota que no debe volver"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('422: calificación fuera de rango, sin repetir la nota', function () {
+          pm.response.to.have.status(422);
+          pm.expect(pm.response.text()).to.not.include('Nota que no debe volver');
+      });
+    language: text/javascript

@@ -1,0 +1,25 @@
+$kind: http-request
+description: >-
+  Lista mis juegos terminados, ordenados por calificación. El listado no incluye la nota.
+method: GET
+url: '{{baseUrl}}/api/v1/me/games?status=completed&sort=rating'
+order: 10700
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: el juego está en la lista, sin notas', function () {
+          pm.response.to.have.status(200);
+          const cuerpo = pm.response.json();
+          pm.expect(cuerpo.total).to.eql(1);
+          const item = cuerpo.items[0];
+          pm.expect(String(item.id)).to.eql(pm.collectionVariables.get('registroId'));
+          pm.expect(item).to.not.have.property('notes');
+          pm.expect(item.has_notes).to.be.false;
+          pm.expect(item.game.platform.name).to.be.a('string');
+      });
+    language: text/javascript

@@ -1,0 +1,23 @@
+$kind: http-request
+description: >-
+  Historial filtrado por tipo y fecha: trae la entrada con el juego y su consola.
+method: GET
+url: '{{baseUrl}}/api/v1/me/log?kind=note&from=2024-05-01'
+order: 11000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: la entrada está, con juego y consola', function () {
+          pm.response.to.have.status(200);
+          const cuerpo = pm.response.json();
+          pm.expect(cuerpo.total).to.eql(1);
+          const entrada = cuerpo.items[0];
+          pm.expect(String(entrada.id)).to.eql(pm.collectionVariables.get('entradaId'));
+          pm.expect(entrada.game.platform.name).to.be.a('string');
+      });
+    language: text/javascript
