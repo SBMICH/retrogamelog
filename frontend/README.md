@@ -1,6 +1,14 @@
 # RetroGameLog - Frontend
 
-Aplicación React (TypeScript) creada con Vite. Por ahora tiene una única pantalla de inicio que muestra el estado de la API consultando `GET /health`.
+Aplicación React (TypeScript) creada con Vite. Pantallas actuales: inicio (estado de la API con `GET /health`), registro, inicio de sesión y Mi cuenta (`GET /api/v1/me`, protegida).
+
+- **Sesión:** el token vive solo en `sessionStorage` y se borra al cerrar sesión, al cerrar la pestaña o si la API responde 401. Nunca va en la dirección, en cookies, en `localStorage` ni en la consola.
+- **Tema:** verde, en claro y oscuro (`docs/diseno-visual.md`). Sigue la preferencia del sistema; el interruptor "Modo oscuro" guarda la elección en `localStorage` (clave `rgl.theme`; no es un dato sensible).
+- **Letras:** paquetes de Fontsource (`@fontsource/krona-one`, `literata`, `ibm-plex-mono`), servidas desde el propio sitio. Caveat se instalará cuando haya notas del diario.
+- **Cabecera y sesión:** la cabecera muestra "Mi cuenta / Cerrar sesión" mientras haya un token guardado, aunque ya haya caducado, hasta que se visita `#/cuenta` y la API responde 401 (comportamiento aceptado en la v0.1).
+- **Retry-After:** el backend aún no expone la cabecera `Retry-After` por CORS, así que en el navegador llega vacía. Mientras tanto el 429 dice "bloqueado hasta 15 minutos"; cuando la cabecera llegue, mostrará los minutos exactos (ya está implementado y probado).
+- **Rutas:** enrutado mínimo por `#` (`#/entrar`, `#/registro`, `#/cuenta`), sin dependencias.
+- **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci`, `npm test` y `npm run build` en cada PR.
 
 ## Requisitos
 
@@ -51,9 +59,12 @@ Comprueba los tipos y genera los archivos en `dist/`. Se puede previsualizar con
 
 ```
 src/
-  api/          cliente de la API (client.ts)
-  components/   componentes reutilizables (ApiStatus)
-  pages/        pantallas (HomePage)
+  api/          cliente de la API (client.ts, auth.ts)
+  auth/         sesión y almacenamiento del token
+  components/   piezas reutilizables (Window, Switch, TextField, ApiStatus)
+  pages/        pantallas (inicio, registro, inicio de sesión, Mi cuenta)
+  router/       enrutado mínimo por "#"
+  theme/        tema claro/oscuro
   test/         configuración de tests
 ```
 
