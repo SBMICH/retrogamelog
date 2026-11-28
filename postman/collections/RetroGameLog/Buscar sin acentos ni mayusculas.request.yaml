@@ -1,0 +1,14 @@
+$kind: http-request
+description: 'NANDU encuentra Ñandú: la búsqueda no distingue mayúsculas ni acentos.'
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=NANDU'
+order: 9300
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: encuentra los dos juegos del Ñandú', function () {
+          pm.response.to.have.status(200);
+          const titulos = pm.response.json().items.map((j) => j.title);
+          pm.expect(titulos).to.include.members(['Aventura en la Montaña Ñandú', 'Aventura en la Montaña Ñandú II']);
+      });
+    language: text/javascript

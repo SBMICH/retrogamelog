@@ -1,0 +1,12 @@
+$kind: http-request
+description: El tamaño de página no puede pasar de 100.
+method: GET
+url: '{{baseUrl}}/api/v1/games?size=101'
+order: 9600
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('422: size fuera de rango', function () {
+          pm.response.to.have.status(422);
+      });
+    language: text/javascript

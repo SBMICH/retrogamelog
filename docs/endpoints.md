@@ -21,8 +21,10 @@ API REST con FastAPI. Documentación interactiva generada automáticamente en `/
 | 400 Bad Request | Petición inválida por una regla de negocio (ej.: el dispositivo no es tuyo) |
 | 401 Unauthorized | Falta el token o no es válido |
 | 404 Not Found | No existe, o pertenece a otro usuario (no se revela cuál de las dos) |
-| 409 Conflict | Duplicado (ej.: email ya registrado, juego ya en tu registro) |
-| 429 Too Many Requests | Demasiados intentos de inicio de sesión fallidos con un correo |
+| 409 Conflict | Duplicado (ej.: email ya registrado, juego ya en tu registro), o la descarga de detalles de ese juego ya está en curso en otra petición |
+| 429 Too Many Requests | Demasiados intentos de inicio de sesión fallidos con un correo, o demasiadas descargas de detalles de un usuario. Lleva `Retry-After` |
+| 502 Bad Gateway | La API externa (RetroAchievements) falló o respondió algo inesperado |
+| 503 Service Unavailable | El servidor no tiene configurada la clave de la API externa |
 | 422 Unprocessable Entity | Datos con formato incorrecto (lo genera FastAPI automáticamente) |
 
 ## Sistema
@@ -45,13 +47,36 @@ Solo lectura para los usuarios. Se llena con scripts de importación.
 
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
-| GET | `/api/v1/platforms` | No | Lista de consolas |
-| GET | `/api/v1/genres` | No | Lista de géneros |
-| GET | `/api/v1/games` | No | Busca juegos. Filtros: `q` (título), `platform_id`, `genre_id`, `year`. Paginado |
-| GET | `/api/v1/games/{game_id}` | No | Ficha de un juego con lo que ya está guardado. Es solo lectura: nunca llama a la API externa. Si `details_fetched_at` es `null`, la ficha aún no tiene carátula, género, año ni desarrollador |
-| POST | `/api/v1/games/{game_id}/details` | Sí | Descarga los detalles del juego desde RetroAchievements y los guarda. Si ya estaban guardados, responde con ellos sin llamar a la API. Bloquea la fila mientras descarga para que dos peticiones simultáneas no hagan dos llamadas. Tiene límite de peticiones por usuario. El frontend lo llama cuando la ficha llega sin detalles |
-| GET | `/api/v1/device-models` | No | Lista de modelos de dispositivo |
-| GET | `/api/v1/emulators` | No | Lista de emuladores |
+| GET | `/api/v1/platforms` | No | Lista de consolas, ordenada por nombre. Paginado |
+| GET | `/api/v1/genres` | No | Lista de géneros, ordenada por nombre. Paginado |
+| GET | `/api/v1/games` | No | Busca juegos. Filtros combinables: `q` (parte del título), `platform_id`, `genre_id`, `year`. Paginado |
+| GET | `/api/v1/games/{game_id}` | No | Ficha de un juego con lo que ya está guardado. Es solo lectura: nunca llama a la API externa. Si `has_details` es `false` (`details_fetched_at` es `null`), la ficha aún no tiene carátula, género, año ni desarrollador. 404 si no existe |
+| POST | `/api/v1/games/{game_id}/details` | Sí | Descarga los detalles del juego desde RetroAchievements y los guarda. Si ya estaban guardados, o el juego no viene de RetroAchievements, responde con la ficha tal como está sin llamar a la API. Bloquea la fila mientras descarga para que dos peticiones simultáneas no hagan dos llamadas; una petición espera ese bloqueo como mucho 10 segundos y, si no lo consigue, responde 409 (`Descarga en curso; inténtalo de nuevo en unos segundos.`) sin contar para el límite. Límite de 20 descargas por usuario cada 60 minutos (429 con `Retry-After`). 503 si el servidor no tiene la clave de la API; 502 si la API externa falla, tarda más de 5 segundos o responde 429 (nunca espera a su `Retry-After`; solo reintenta una vez un fallo de red o un 5xx). El frontend lo llama cuando la ficha llega sin detalles |
+| GET | `/api/v1/device-models` | No | Lista de modelos de dispositivo, ordenada por nombre. Paginado |
+| GET | `/api/v1/emulators` | No | Lista de emuladores, ordenada por nombre. Paginado |
+
+### Búsqueda de juegos
+
+- `q` busca por parte del título, sin distinguir mayúsculas ni acentos (`nandu` encuentra `Ñandú`). `%`, `_` y `\` (y sus versiones de anchura completa `％`, `＿`, `＼`) se buscan como texto, no como comodines. Un `q` vacío no filtra. Máximo 100 caracteres y sin caracteres de control (como `%00` o un salto de línea): 422.
+- `year` va de 1950 a 2100, el mismo rango que se acepta al guardar el año de los detalles. `platform_id` y `genre_id` son números positivos. Un valor fuera de rango da 422; un ID que no existe da una lista vacía.
+- El orden es por título y, a igual título, por ID, así que las páginas no repiten ni se saltan juegos.
+- Cada resultado trae `id`, `title`, `platform` (`id`, `name`, `short_name`), `release_year` e `icon_url`.
+- **Limitación de la v0.1:** el año y el género solo se conocen cuando se descargan los detalles del juego (`POST .../details`). Filtrar por `year` o `genre_id` solo encuentra juegos con detalles ya pedidos. Importar el catálogo no los trae.
+- La ficha devuelve `id`, `title`, `platform`, `release_year`, `developer`, `genres` (lista de `id` y `name`), `icon_url`, `cover_url`, `has_details` y `details_fetched_at`.
+
+### Detalles desde RetroAchievements
+
+Se piden con `API_GetGame` ([documentación](https://api-docs.retroachievements.org/v1/get-game.html)). De la respuesta se guardan:
+
+- `Released`: solo el año (los cuatro primeros dígitos de `YYYY-MM-DD` o `YYYY-MM-DD HH:MM:SS`). Si no tiene esa forma, o el año está fuera de 1950 a 2100, queda vacío.
+- `Developer`: texto, máximo 150 caracteres. Vacío si viene vacío.
+- `Genre`: un único texto, que se guarda como un solo género (máximo 50 caracteres). La documentación no dice que pueda traer varios, así que no se separa. Si viene vacío, el juego queda sin género. Los géneros se reutilizan por nombre exacto y nunca se duplican.
+- `ImageBoxArt` (carátula) e `ImageIcon`: rutas relativas como `/Images/051872.png`. Solo se aceptan con esa forma y se guardan como `https://media.retroachievements.org` más la ruta. Un icono vacío o inválido no borra el que ya había.
+- `ConsoleID` debe coincidir con la consola del juego; si no, se trata como un fallo (502).
+
+El juego queda con `details_fetched_at` aunque la API no tenga desarrollador, género o carátula: esos juegos no se vuelven a pedir.
+
+Los juegos y consolas de la fuente `ejemplo` (datos inventados para desarrollo, ver `backend/README.md`) nunca provocan llamadas.
 
 ## Mi registro (H4, H5, H7)
 

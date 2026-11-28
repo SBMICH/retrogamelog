@@ -1,0 +1,23 @@
+$kind: http-request
+description: >-
+  Con sesión. Los juegos de ejemplo no vienen de RetroAchievements: responde 200 con la ficha
+  tal como está, sin llamar a la API externa (por eso la colección no necesita clave).
+method: POST
+url: '{{baseUrl}}/api/v1/games/{{sinDetallesId}}/details'
+order: 9950
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: ficha sin cambios, sin llamada externa', function () {
+          pm.response.to.have.status(200);
+          const ficha = pm.response.json();
+          pm.expect(ficha.title).to.eql('Laberinto de Cristal');
+          pm.expect(ficha.has_details).to.be.false;
+          pm.expect(ficha.details_fetched_at).to.be.null;
+      });
+    language: text/javascript

@@ -1,0 +1,12 @@
+$kind: http-request
+description: Un juego que no existe responde 404.
+method: GET
+url: '{{baseUrl}}/api/v1/games/2000000000'
+order: 9800
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('404: el juego no existe', function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript

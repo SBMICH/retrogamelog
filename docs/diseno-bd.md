@@ -142,6 +142,10 @@ El catálogo de juegos. Un juego existe una sola vez, sin importar cuántos usua
 
 Restricción: `(source, external_id)` único, para no importar el mismo juego dos veces.
 
+`source` vale `retroachievements` para el catálogo real y `ejemplo` para los juegos y consolas inventados que carga `python -m app.seeds.example_games` en desarrollo. Los de `ejemplo` nunca provocan llamadas a RetroAchievements.
+
+Índices de búsqueda por título (H2): el índice normal `ix_games_title` (ordenar y comparar) y el índice GIN `ix_games_title_search`, un índice trigram (`pg_trgm`) sobre `public.rgl_unaccent(lower(title))`. Sirve para buscar "contiene" sin distinguir mayúsculas ni acentos. `rgl_unaccent(text)` es una función `IMMUTABLE` que envuelve `unaccent` con un diccionario fijo; hace falta porque `unaccent` por sí sola no se puede indexar. La consulta usa esa misma expresión. Los crea la migración 0003, que también activa las extensiones `pg_trgm` y `unaccent` si faltan (al revertirla no se borran las extensiones, solo la función y el índice).
+
 Nota: el mismo juego en dos consolas (por ejemplo, la versión de SNES y la de GBA) son dos filas distintas, porque son versiones diferentes.
 
 ### genres y game_genres
@@ -291,6 +295,17 @@ Intentos de inicio de sesión recientes. No se relaciona con `users`, porque tam
 
 Regla de negocio: al quinto intento fallido se fija `locked_until` 15 minutos después. Un inicio correcto borra la fila.
 
+### details_usage
+Cuántas descargas de detalles (`POST /games/{id}/details`) ha pedido cada usuario en la ventana actual. Pone el límite de peticiones que protege la cuota de RetroAchievements.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| user_id | int | Clave primaria y clave foránea a `users.id`. Si se borra el usuario, se borra su fila (`ON DELETE CASCADE`) |
+| window_start | timestamptz | Cuándo empezó la ventana actual (hora de la base de datos) |
+| requests | int | Descargas pedidas desde `window_start` |
+
+Regla de negocio: se permiten 20 descargas por usuario cada 60 minutos. Pasada la ventana, la siguiente descarga reinicia el contador. Cada descarga se anota antes de llamar a la API, en una sola sentencia atómica; las de un juego ya descargado o de otra fuente no cuentan.
+
 ## Lo que no necesita tabla
 
 - **Estadísticas (H9):** consultas sobre `user_games` y `log_entries`. Por ejemplo, terminados por año = entradas `completed` agrupadas por año de `entry_date`; por consola = `user_games` unido con `games` y `platforms`.
@@ -315,4 +330,4 @@ Regla de negocio: al quinto intento fallido se fija `locked_until` 15 minutos de
 
 ## Pendiente
 
-- **Búsqueda por título (H2):** un índice normal no acelera búsquedas del tipo "contiene". Al implementar H2 se evaluará la extensión `pg_trgm` de PostgreSQL.
+Nada por ahora. (La búsqueda por título de H2 se resolvió con `pg_trgm`: ver los índices de `games`.)

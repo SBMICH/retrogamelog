@@ -1,0 +1,17 @@
+$kind: http-request
+description: Lista pública de géneros. Guarda el ID de Plataformas para la petición de filtros.
+method: GET
+url: '{{baseUrl}}/api/v1/genres'
+order: 9100
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: lista de géneros', function () {
+          pm.response.to.have.status(200);
+          const cuerpo = pm.response.json();
+          pm.expect(cuerpo.total).to.be.at.least(4);
+          const plataformas = cuerpo.items.find((g) => g.name === 'Plataformas');
+          pm.expect(plataformas).to.exist;
+          pm.collectionVariables.set('generoId', String(plataformas.id));
+      });
+    language: text/javascript

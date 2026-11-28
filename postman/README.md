@@ -21,12 +21,24 @@ Las peticiones se ejecutan en este orden:
 | Mi cuenta | 200 con el token |
 | Mi cuenta sin token | 401 |
 | Bloqueo tras cinco fallos | cinco 401 y un 429 con `Retry-After` |
+| Consolas, Generos | listados públicos con paginación y orden por nombre |
+| Buscar juegos, Buscar juego sin detalles | búsqueda por título de juegos de ejemplo concretos; guardan sus ID |
+| Buscar sin acentos ni mayusculas | `NANDU` encuentra `Ñandú` |
+| Buscar con porcentaje | el `%` es texto, no un comodín |
+| Filtrar por ano y genero | filtros combinados |
+| Paginacion fuera de rango | 422 con `size=101` |
+| Ficha de un juego, Ficha inexistente | 200 con la ficha completa y 404 |
+| Detalles sin sesion, Detalles de un juego de ejemplo | 401 sin token; 200 sin llamada externa con un juego de ejemplo |
+
+Las comprobaciones de juegos no suponen que la base solo tenga datos de ejemplo: buscan juegos concretos por título (por ejemplo `q=canon espacial`) y comprueban que los resultados los incluyen, en vez de exigir totales exactos. Así siguen pasando si además se importó el catálogo real de RetroAchievements.
+
+Las peticiones de juegos necesitan los datos de ejemplo cargados antes (`python -m app.seeds.example_games`, ver `backend/README.md`); el workflow de GitHub Actions lo hace. No hace falta la clave de RetroAchievements: la colección nunca llama a la API externa.
 
 Cada ejecución inventa su propio usuario, correo y contraseña, así que se puede repetir sin limpiar nada. No hay claves ni contraseñas reales en estos archivos. Ojo: cada ejecución deja una cuenta de prueba en la base a la que apunte la API.
 
 ## Antes de ejecutarla
 
-La API tiene que estar levantada en `http://127.0.0.1:8000` (ver el `README.md` principal).
+La API tiene que estar levantada en `http://127.0.0.1:8000` (ver el `README.md` principal), con las migraciones aplicadas y los datos de ejemplo cargados.
 
 ## En la aplicación de Postman
 

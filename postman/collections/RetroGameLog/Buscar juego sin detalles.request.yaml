@@ -1,0 +1,15 @@
+$kind: http-request
+description: Busca el juego de ejemplo que no tiene detalles y guarda su ID.
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=laberinto%20de%20cristal'
+order: 9250
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: encuentra el juego sin detalles', function () {
+          pm.response.to.have.status(200);
+          const juego = pm.response.json().items.find((j) => j.title === 'Laberinto de Cristal');
+          pm.expect(juego).to.exist;
+          pm.collectionVariables.set('sinDetallesId', String(juego.id));
+      });
+    language: text/javascript

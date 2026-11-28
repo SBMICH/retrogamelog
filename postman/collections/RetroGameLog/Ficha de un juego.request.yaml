@@ -1,0 +1,21 @@
+$kind: http-request
+description: Ficha pública de un juego de ejemplo con detalles. Usa el ID que guardó Buscar juegos.
+method: GET
+url: '{{baseUrl}}/api/v1/games/{{juegoId}}'
+order: 9700
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: ficha completa', function () {
+          pm.response.to.have.status(200);
+          const ficha = pm.response.json();
+          pm.expect(ficha.title).to.eql('Cañón Espacial');
+          pm.expect(ficha.release_year).to.eql(1990);
+          pm.expect(ficha.developer).to.eql('Estudios Luciérnaga');
+          pm.expect(ficha.genres.map((g) => g.name)).to.eql(['Disparos']);
+          pm.expect(ficha.platform.name).to.be.a('string');
+          pm.expect(ficha.has_details).to.be.true;
+          pm.expect(ficha).to.have.all.keys('id', 'title', 'platform', 'release_year', 'developer',
+              'genres', 'icon_url', 'cover_url', 'has_details', 'details_fetched_at');
+      });
+    language: text/javascript

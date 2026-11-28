@@ -1,0 +1,15 @@
+$kind: http-request
+description: El porcentaje de la búsqueda es texto, no un comodín.
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=100%25'
+order: 9400
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: solo el juego con 100% en el título', function () {
+          pm.response.to.have.status(200);
+          const titulos = pm.response.json().items.map((j) => j.title);
+          pm.expect(titulos).to.include('100% Héroe');
+          pm.expect(titulos.every((t) => t.includes('100%'))).to.be.true;
+      });
+    language: text/javascript

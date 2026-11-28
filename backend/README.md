@@ -180,6 +180,27 @@ Los datos están en `app/seeds/catalog.json`. Para añadir un modelo o un emulad
    - Emuladores: el nombre como lo escribe el proyecto. Los núcleos de RetroArch van como `"RetroArch (Núcleo)"`.
 3. Ejecuta el comando. Si el archivo tiene un error (JSON inválido, entradas repetidas, textos vacíos o demasiado largos), lo indica y no carga nada.
 
+## Catálogo: búsqueda y fichas
+
+Rutas públicas (ver `../docs/endpoints.md`): `GET /api/v1/platforms`, `/genres`, `/device-models`, `/emulators`, `/games` (con `q`, `platform_id`, `genre_id` y `year`) y `/games/{id}`. Todos los listados usan la misma paginación (`app/api/pagination.py`): `page` desde 1, `size` de 1 a 100 (20 por defecto), respuesta `{items, total, page, size}`, y 422 fuera de rango.
+
+- **Búsqueda sin mayúsculas ni acentos, con índice.** La migración `0003` activa las extensiones `pg_trgm` y `unaccent` si faltan (al revertirla no las borra), crea la función `public.rgl_unaccent(text)` (envuelve `unaccent` como `IMMUTABLE`, requisito para indexar) y el índice GIN `ix_games_title_search` sobre `rgl_unaccent(lower(title))`. Para que lo use, la consulta aplica exactamente esa expresión (`app/api/routes/games.py`). Con menos de 3 letras en `q` un índice trigram no ayuda y PostgreSQL recorre la tabla; con el catálogo real (decenas de miles de juegos) sigue siendo rápido. Crear las extensiones necesita un usuario con permiso para ello (en PostgreSQL 13 o superior basta con ser dueño de la base). El test `test_la_busqueda_usa_el_indice` comprueba con `EXPLAIN` que el plan usa el índice.
+- **Descarga de detalles** (`POST /api/v1/games/{id}/details`). Necesita `RETROACHIEVEMENTS_API_KEY` en el entorno del servidor (sin ella, 503). Usa un cliente propio y corto (`GameDetailsClient` en `app/services/ra_game.py`), distinto del del importador porque se ejecuta dentro de una petición con la fila bloqueada: 5 segundos de límite por operación, como mucho 2 intentos (solo ante fallo de red o error 5xx), nunca duerme y no respeta `Retry-After` (un 429 externo da 502 al instante). Reutiliza del importador la censura de la clave en los registros. Mientras descarga, la fila del juego queda bloqueada (`SELECT ... FOR UPDATE`) dentro de una sola transacción: las peticiones simultáneas esperan como mucho 10 segundos (`lock_timeout`, `DETAILS_LOCK_TIMEOUT_SECONDS`) y encuentran los detalles ya guardados, así que solo hay una llamada externa. Si no consiguen el bloqueo en ese tiempo, responden 409 sin contar para el límite. Si la primera descarga falla, las que esperaban entran de una en una y cada una hace su propia llamada corta, hasta agotar su espera de 10 segundos. El límite por usuario (20 descargas por hora, `MAX_DETAILS_REQUESTS` y `DETAILS_WINDOW_MINUTES` en `app/core/config.py`) vive en la tabla `details_usage`; solo cuentan las peticiones que llegarían a la API (no las de juegos ya descargados ni las de otra fuente), y un fallo externo también cuenta.
+- Los GET nunca escriben ni llaman a APIs externas (decisión 6 de `docs/endpoints.md`).
+- Ningún test llama a la API real: usan un transporte simulado (`tests/catalog_fakes.py`).
+
+### Datos de ejemplo
+
+`python -m app.seeds.example_games` carga 3 consolas y 13 juegos **inventados** (títulos ficticios, con acentos, `%` y `_` para probar la búsqueda), con la fuente `ejemplo`. Sirve para desarrollar y probar sin la clave de RetroAchievements. Con la base migrada, desde `backend/`:
+
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg://usuario:clave@localhost:5432/retrogamelog"
+$env:APP_ENV = "development"
+.\.venv\Scripts\python.exe -m app.seeds.example_games
+```
+
+Es idempotente (solo inserta lo que falta, nunca modifica ni borra) y se niega a correr si `APP_ENV` no es `development`, si estás en Render, o si la base no está en `localhost`/`127.0.0.1` (mismas comprobaciones que `app.dev_user`, incluida la dirección real de la conexión). Algunos juegos traen año, género y `details_fetched_at` para probar filtros y fichas; otros no, para probar la ficha sin detalles. Los juegos de esta fuente nunca provocan llamadas a RetroAchievements.
+
 ## Tests
 
 Los tests usan PostgreSQL real y **borran todas las tablas** al terminar, así que nunca apuntes `DATABASE_URL` a una base con datos. Usa un contenedor desechable:
