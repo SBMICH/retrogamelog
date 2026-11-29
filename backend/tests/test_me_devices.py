@@ -119,9 +119,9 @@ def test_la_paginacion_fuera_de_rango_es_422(client, params):
         {"device_model_id": 1, "nickname": "con\ttab"},
         {"device_model_id": 1, "nickname": "con\x7fborrar"},
         {"device_model_id": 1, "nickname": "con\x85nl"},
-        {"device_model_id": 1, "nickname": "con linea"},
-        {"device_model_id": 1, "nickname": "con parrafo"},
-        {"device_model_id": 1, "nickname": "inv‮ertido"},
+        {"device_model_id": 1, "nickname": "con\u2028linea"},
+        {"device_model_id": 1, "nickname": "con\u2029parrafo"},
+        {"device_model_id": 1, "nickname": "inv\u202eertido"},
         {"device_model_id": 1, "nickname": 5},
         {"device_model_id": 1, "sorpresa": 1},
     ],

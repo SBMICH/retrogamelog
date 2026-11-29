@@ -1,0 +1,19 @@
+$kind: http-request
+description: >-
+  La consola de B no tiene juegos en el backlog: 404 con mensaje de consola.
+method: GET
+url: '{{baseUrl}}/api/v1/me/suggestion?platform_id={{estConsolaB}}'
+order: 13710
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('404: sin backlog en esa consola', function () {
+          pm.response.to.have.status(404);
+          pm.expect(pm.response.json().detail).to.eql('No tienes juegos en el backlog de esa consola.');
+      });
+    language: text/javascript

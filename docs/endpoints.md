@@ -151,6 +151,26 @@ Las configuraciones de un juego se leen dentro de `GET /api/v1/me/games/{user_ga
 | GET | `/api/v1/me/stats` | Sí | Totales por estado, juegos por consola, terminados por año y calificación media |
 | GET | `/api/v1/me/suggestion` | Sí | Sugiere un juego de mi backlog, al azar con más peso para la prioridad alta. Filtro opcional: `platform_id`. 404 si el backlog está vacío |
 
+### Reglas de las estadísticas (H9)
+
+- Responde 200 con un solo objeto (no paginado): `total`, `by_status`, `by_platform`, `average_rating`, `rated_count` y `completed_by_year`. Los dos GET solo leen: no escriben nada.
+- **`total`:** juegos en mi registro. **`by_status`:** siempre las cuatro claves (`playing`, `backlog`, `completed`, `dropped`), con 0 si no hay.
+- **`by_platform`:** lista de `platform` (`id`, `name`, `short_name`) y `count`, contando mis juegos de cualquier estado. Solo salen consolas con al menos un juego; orden por `count` descendente y, a igual cifra, por nombre.
+- **`average_rating`:** media de las calificaciones en la escala de la base (1 a 10), redondeada a un decimal (la mitad sube: 7.25 es 7.3), o `null` si ningún juego tiene calificación. `rated_count` es cuántos juegos la tienen.
+- **`completed_by_year`:** lista de años, del más reciente al más antiguo, cada uno con `year`, `total` y `games`. Cuenta cada entrada `completed` del historial por el año de su `entry_date`, las automáticas y las manuales por igual (una entrada `completed` manual no cambia el estado del juego, pero sí cuenta). Terminar un juego dos veces en un año cuenta dos: el `total` del año suma las veces (A dos veces y B una dan 3).
+- **`games` de cada año:** cada juego aparece una sola vez, con `user_game_id`, `game` (el mismo resumen del listado de Mi registro: `id`, `title`, `platform`, `release_year`, `icon_url`), `cover_url` y `times` (veces que se terminó ese año; la pantalla pone el número sobre la carátula desde 2). Orden por título y, a igual título, por ID. Un juego terminado en dos años distintos sale en cada uno.
+- Editar la fecha de una entrada `completed` la mueve de año; borrarla la quita.
+- Un usuario sin juegos recibe ceros, listas vacías y `average_rating: null`.
+
+### Reglas de la sugerencia (H10)
+
+- Elige al azar un juego de mi registro con estado `backlog`. Los de otros estados nunca salen.
+- **Pesos por prioridad:** alta (1) pesa 3, media (2) pesa 2, baja (3) pesa 1 y sin prioridad pesa 1. Con un backlog de alta, media, baja y sin prioridad, las probabilidades son 3/7, 2/7, 1/7 y 1/7.
+- **Filtro `platform_id`:** entero positivo (si no, 422). Una consola que no existe o sin juegos en mi backlog da 404, igual que un backlog vacío. El mensaje es `No tienes juegos en el backlog.` sin filtro y `No tienes juegos en el backlog de esa consola.` con él.
+- **Respuesta:** 200 con el mismo elemento que el listado de `GET /api/v1/me/games` (`id`, `game`, `status`, `rating`, `priority`, `has_notes`, `created_at`, `updated_at`).
+- **Fuente de azar sustituible:** la ruta pide `get_random()` (`app/api/routes/me_stats.py`), que devuelve un generador con `random()`. Los tests la sustituyen con `app.dependency_overrides` y fijan el número para comprobar qué juego sale en cada tramo. Los candidatos se ordenan por ID.
+- Como todo bajo `/me`, solo mira los datos del usuario autenticado.
+
 ## Decisiones
 
 1. **Solo token de acceso en la v0.1, sin token de refresco.** El token dura un tiempo limitado (por ejemplo 60 minutos) y luego hay que volver a iniciar sesión. Los tokens de refresco se pueden añadir después sin romper nada.

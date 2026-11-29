@@ -48,6 +48,16 @@ Las peticiones se ejecutan en este orden:
 | Corregir configuracion, Detalle con configuraciones | PATCH con `null` borra emulador y comentario; el detalle del juego trae la configuración ampliada |
 | Borrar dispositivo en uso, Borrar configuracion | 409 con configuraciones asociadas; 204 |
 | Borrar dispositivo, Dispositivo borrado | 204 y 404 |
+| Estadisticas - crear cuenta, Estadisticas - iniciar sesion | cuenta propia para las pruebas de estadísticas y sugerencia (guarda `estToken`) |
+| Estadisticas sin sesion, Sugerencia sin sesion | 401 sin token |
+| Estadisticas de cuenta vacia, Sugerencia con backlog vacio | ceros y `average_rating` null; 404 con mensaje claro |
+| Estadisticas - buscar juego A, B y C | búsqueda de tres juegos de ejemplo; guardan sus ID y la consola de B |
+| Estadisticas - agregar A al backlog, Estadisticas - agregar B terminado, Estadisticas - agregar C terminado | tres juegos en el registro de la cuenta (guardan `estRegistroA`, `estRegistroB` y `estRegistroC`) |
+| Estadisticas - terminar B otra vez | entrada `completed` manual (guarda `estEntradaB`) |
+| Estadisticas completas | totales, consolas, media 7 y terminados por año con `times` |
+| Estadisticas - mover entrada de ano, Estadisticas tras mover la entrada | corregir la fecha mueve la entrada de año |
+| Sugerencia del backlog | 200 con el único juego del backlog, con la forma del listado |
+| Sugerencia de una consola sin backlog, Sugerencia con consola invalida | 404 con mensaje de consola; 422 con `platform_id=0` |
 
 Las peticiones del registro usan el juego `Cañón Espacial` que guardó Buscar juegos y el usuario nuevo de cada ejecución, así que no chocan entre sí ni con ejecuciones anteriores. Lo ajeno (usuario A contra recursos de B) se prueba en pytest, no aquí.
 

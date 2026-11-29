@@ -1,0 +1,31 @@
+$kind: http-request
+description: >-
+  Agrega el juego A al backlog con prioridad alta y calificación 8.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 13500
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{estJuegoA}},
+      "status": "backlog",
+      "priority": 1,
+      "rating": 8
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: agregado', function () {
+          pm.response.to.have.status(201);
+          pm.collectionVariables.set('estRegistroA', String(pm.response.json().id));
+      });
+    language: text/javascript

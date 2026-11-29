@@ -1,0 +1,19 @@
+$kind: http-request
+description: >-
+  Sin juegos en el backlog la sugerencia responde 404 con un mensaje claro.
+method: GET
+url: '{{baseUrl}}/api/v1/me/suggestion'
+order: 13300
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('404: backlog vacío', function () {
+          pm.response.to.have.status(404);
+          pm.expect(pm.response.json().detail).to.eql('No tienes juegos en el backlog.');
+      });
+    language: text/javascript
