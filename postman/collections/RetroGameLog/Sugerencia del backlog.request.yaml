@@ -1,0 +1,22 @@
+$kind: http-request
+description: >-
+  Con un solo juego en el backlog (A) la sugerencia es siempre ese, con la forma del listado de Mi registro.
+method: GET
+url: '{{baseUrl}}/api/v1/me/suggestion'
+order: 13700
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: sugiere el único juego del backlog', function () {
+          pm.response.to.have.status(200);
+          const item = pm.response.json();
+          pm.expect(String(item.id)).to.eql(pm.collectionVariables.get('estRegistroA'));
+          pm.expect(item.status).to.eql('backlog');
+          pm.expect(item).to.have.all.keys('id', 'game', 'status', 'rating', 'priority', 'has_notes', 'created_at', 'updated_at');
+      });
+    language: text/javascript

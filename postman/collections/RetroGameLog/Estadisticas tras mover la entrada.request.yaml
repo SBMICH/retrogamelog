@@ -1,0 +1,22 @@
+$kind: http-request
+description: >-
+  El 2023 cuenta B dos veces (total 2, un solo juego con times 2) y el 2024 solo a C.
+method: GET
+url: '{{baseUrl}}/api/v1/me/stats'
+order: 13620
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: la entrada cambió de año', function () {
+          pm.response.to.have.status(200);
+          const anos = pm.response.json().completed_by_year;
+          pm.expect(anos.map((a) => [a.year, a.total])).to.eql([[2024, 1], [2023, 2]]);
+          pm.expect(anos[1].games.length).to.eql(1);
+          pm.expect(anos[1].games[0].times).to.eql(2);
+      });
+    language: text/javascript

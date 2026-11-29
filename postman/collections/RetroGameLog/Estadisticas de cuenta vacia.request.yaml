@@ -1,0 +1,26 @@
+$kind: http-request
+description: >-
+  Una cuenta sin juegos recibe ceros, listas vacías y calificación media null.
+method: GET
+url: '{{baseUrl}}/api/v1/me/stats'
+order: 13200
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: todo en ceros', function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json()).to.eql({
+              total: 0,
+              by_status: { playing: 0, backlog: 0, completed: 0, dropped: 0 },
+              by_platform: [],
+              average_rating: null,
+              rated_count: 0,
+              completed_by_year: [],
+          });
+      });
+    language: text/javascript

@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  platform_id debe ser un entero positivo.
+method: GET
+url: '{{baseUrl}}/api/v1/me/suggestion?platform_id=0'
+order: 13720
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('422: consola inválida', function () {
+          pm.response.to.have.status(422);
+      });
+    language: text/javascript

@@ -1,0 +1,29 @@
+$kind: http-request
+description: >-
+  Entrada completed manual en B el 7 de julio de 2024: cuenta como una vez más ese año.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games/{{estRegistroB}}/log'
+order: 13530
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "kind": "completed",
+      "entry_date": "2024-07-07"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: entrada manual creada', function () {
+          pm.response.to.have.status(201);
+          pm.collectionVariables.set('estEntradaB', String(pm.response.json().id));
+      });
+    language: text/javascript

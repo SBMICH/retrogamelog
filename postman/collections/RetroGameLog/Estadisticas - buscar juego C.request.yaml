@@ -1,0 +1,16 @@
+$kind: http-request
+description: >-
+  Busca el juego de ejemplo 'carrera de caracoles' y guarda su ID en estJuegoC.
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=carrera%20de%20caracoles'
+order: 13420
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: el juego de ejemplo existe', function () {
+          pm.response.to.have.status(200);
+          const juego = pm.response.json().items[0];
+          pm.expect(juego).to.exist;
+          pm.collectionVariables.set('estJuegoC', String(juego.id));
+      });
+    language: text/javascript

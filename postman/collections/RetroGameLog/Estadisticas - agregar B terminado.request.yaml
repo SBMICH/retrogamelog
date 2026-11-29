@@ -1,0 +1,32 @@
+$kind: http-request
+description: >-
+  Agrega el juego B como terminado el 1 de junio de 2023, con calificación 7.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 13510
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{estJuegoB}},
+      "status": "completed",
+      "status_date": "2023-06-01",
+      "rating": 7
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: agregado con su entrada completed', function () {
+          pm.response.to.have.status(201);
+          pm.expect(pm.response.json().log[0].kind).to.eql('completed');
+          pm.collectionVariables.set('estRegistroB', String(pm.response.json().id));
+      });
+    language: text/javascript

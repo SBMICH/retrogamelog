@@ -1,0 +1,17 @@
+$kind: http-request
+description: >-
+  Busca el juego de ejemplo 'torre de bloques' y guarda su ID en estJuegoB.
+method: GET
+url: '{{baseUrl}}/api/v1/games?q=torre%20de%20bloques'
+order: 13410
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: el juego de ejemplo existe', function () {
+          pm.response.to.have.status(200);
+          const juego = pm.response.json().items[0];
+          pm.expect(juego).to.exist;
+          pm.collectionVariables.set('estJuegoB', String(juego.id));
+          pm.collectionVariables.set('estConsolaB', String(juego.platform.id));
+      });
+    language: text/javascript

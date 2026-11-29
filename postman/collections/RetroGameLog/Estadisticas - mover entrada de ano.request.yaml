@@ -1,0 +1,27 @@
+$kind: http-request
+description: >-
+  Corrige la fecha de la entrada manual de B a 2023: las dos terminadas de B pasan a ese año.
+method: PATCH
+url: '{{baseUrl}}/api/v1/me/log/{{estEntradaB}}'
+order: 13610
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "entry_date": "2023-07-07"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: fecha corregida', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript

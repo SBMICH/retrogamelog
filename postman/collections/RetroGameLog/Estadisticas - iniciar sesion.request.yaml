@@ -1,0 +1,21 @@
+$kind: http-request
+description: >-
+  Inicia sesión con la cuenta de estadísticas y guarda su token en estToken.
+method: POST
+url: '{{baseUrl}}/api/v1/auth/login'
+order: 13050
+body:
+  type: urlencoded
+  content:
+    - key: username
+      value: '{{estCorreo}}'
+    - key: password
+      value: '{{estClave}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: sesión iniciada', function () {
+          pm.response.to.have.status(200);
+          pm.collectionVariables.set('estToken', pm.response.json().access_token);
+      });
+    language: text/javascript
