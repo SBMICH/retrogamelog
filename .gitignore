@@ -20,6 +20,10 @@ node_modules/
 dist/
 build/
 
+# Postman (archivos locales que crea la aplicación al abrir la carpeta)
+.postman/
+postman/globals/
+
 # Editores y sistema
 .vscode/
 .idea/
