@@ -1,0 +1,31 @@
+$kind: http-request
+description: >-
+  Cambia el modelo y borra el apodo con null.
+method: PATCH
+url: '{{baseUrl}}/api/v1/me/devices/{{h8DispositivoId}}'
+order: 12130
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "device_model_id": {{h8OtroModeloId}},
+      "nickname": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: modelo cambiado y apodo borrado', function () {
+          pm.response.to.have.status(200);
+          const dispositivo = pm.response.json();
+          pm.expect(dispositivo.nickname).to.eql(null);
+          pm.expect(String(dispositivo.device_model.id)).to.eql(pm.collectionVariables.get('h8OtroModeloId'));
+      });
+    language: text/javascript

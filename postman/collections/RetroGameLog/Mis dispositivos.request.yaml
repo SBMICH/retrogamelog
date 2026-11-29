@@ -1,0 +1,22 @@
+$kind: http-request
+description: >-
+  Lista mis dispositivos con paginación.
+method: GET
+url: '{{baseUrl}}/api/v1/me/devices'
+order: 12140
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: una página con mi dispositivo', function () {
+          pm.response.to.have.status(200);
+          const pagina = pm.response.json();
+          pm.expect(pagina).to.include.keys('items', 'total', 'page', 'size');
+          pm.expect(pagina.total).to.eql(1);
+          pm.expect(String(pagina.items[0].id)).to.eql(pm.collectionVariables.get('h8DispositivoId'));
+      });
+    language: text/javascript

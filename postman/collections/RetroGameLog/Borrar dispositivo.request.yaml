@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  Sin configuraciones, el dispositivo se borra.
+method: DELETE
+url: '{{baseUrl}}/api/v1/me/devices/{{h8DispositivoId}}'
+order: 12320
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('204: dispositivo borrado', function () {
+          pm.response.to.have.status(204);
+      });
+    language: text/javascript

@@ -1,0 +1,23 @@
+$kind: http-request
+description: >-
+  El detalle del juego trae sus configuraciones con el dispositivo.
+method: GET
+url: '{{baseUrl}}/api/v1/me/games/{{h8RegistroId}}'
+order: 12240
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: el detalle incluye la configuración ampliada', function () {
+          pm.response.to.have.status(200);
+          const setups = pm.response.json().setups;
+          pm.expect(setups).to.have.lengthOf(1);
+          pm.expect(String(setups[0].id)).to.eql(pm.collectionVariables.get('h8ConfiguracionId'));
+          pm.expect(setups[0].device.device_model).to.have.all.keys('id', 'brand', 'name');
+          pm.expect(setups[0].performance).to.eql('issues');
+      });
+    language: text/javascript

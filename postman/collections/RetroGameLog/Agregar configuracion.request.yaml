@@ -1,0 +1,38 @@
+$kind: http-request
+description: >-
+  Registra cómo corrió el juego, con emulador y comentario, y guarda su ID.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games/{{h8RegistroId}}/setups'
+order: 12200
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "device_id": {{h8DispositivoId}},
+      "emulator_id": {{h8EmuladorId}},
+      "performance": "playable",
+      "comment": "Se oye bien"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: configuración con su dispositivo y su emulador', function () {
+          pm.response.to.have.status(201);
+          const c = pm.response.json();
+          pm.expect(c).to.have.all.keys('id', 'device_id', 'emulator_id', 'device', 'emulator', 'performance', 'comment', 'created_at');
+          pm.expect(c.performance).to.eql('playable');
+          pm.expect(c.comment).to.eql('Se oye bien');
+          pm.expect(String(c.device.id)).to.eql(pm.collectionVariables.get('h8DispositivoId'));
+          pm.expect(c.device.device_model).to.have.all.keys('id', 'brand', 'name');
+          pm.expect(c.emulator.name).to.eql(pm.collectionVariables.get('h8EmuladorNombre'));
+          pm.collectionVariables.set('h8ConfiguracionId', String(c.id));
+      });
+    language: text/javascript

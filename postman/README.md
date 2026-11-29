@@ -37,18 +37,29 @@ Las peticiones se ejecutan en este orden:
 | Agregar entrada al historial, Mi historial, Corregir entrada | entrada manual (guarda `entradaId`), filtros por tipo y fecha, corrección |
 | Borrar entrada, Borrar entrada otra vez | 204 y 404 |
 | Quitar juego de mi registro, Juego quitado | 204 y 404 |
+| Dispositivos Registro, Dispositivos Entrar | cuenta propia de los dispositivos (variables `h8...`), para no depender de la anterior |
+| Dispositivos Modelos, Dispositivos Emuladores | toman dos modelos y un emulador del catálogo inicial; guardan sus ID |
+| Dispositivos Juego, Dispositivos Agregar juego | toman un juego del catálogo y lo agregan al registro de la cuenta propia |
+| Mis dispositivos sin sesion | 401 sin token |
+| Agregar dispositivo, Dispositivo con modelo inexistente | 201 con su modelo y marca (guarda el ID); 400 con un modelo que no existe |
+| Cambiar apodo y modelo, Mis dispositivos | PATCH con `nickname: null` y otro modelo; el listado paginado trae el dispositivo |
+| Agregar configuracion | 201 con `device`, `emulator`, rendimiento y comentario (guarda el ID) |
+| Configuracion con dispositivo inexistente, Rendimiento invalido | 400; 422 sin repetir el comentario enviado |
+| Corregir configuracion, Detalle con configuraciones | PATCH con `null` borra emulador y comentario; el detalle del juego trae la configuración ampliada |
+| Borrar dispositivo en uso, Borrar configuracion | 409 con configuraciones asociadas; 204 |
+| Borrar dispositivo, Dispositivo borrado | 204 y 404 |
 
 Las peticiones del registro usan el juego `Cañón Espacial` que guardó Buscar juegos y el usuario nuevo de cada ejecución, así que no chocan entre sí ni con ejecuciones anteriores. Lo ajeno (usuario A contra recursos de B) se prueba en pytest, no aquí.
 
 Las comprobaciones de juegos no suponen que la base solo tenga datos de ejemplo: buscan juegos concretos por título (por ejemplo `q=canon espacial`) y comprueban que los resultados los incluyen, en vez de exigir totales exactos. Así siguen pasando si además se importó el catálogo real de RetroAchievements.
 
-Las peticiones de juegos necesitan los datos de ejemplo cargados antes (`python -m app.seeds.example_games`, ver `backend/README.md`); el workflow de GitHub Actions lo hace. No hace falta la clave de RetroAchievements: la colección nunca llama a la API externa.
+Las peticiones de juegos necesitan los datos de ejemplo cargados antes (`python -m app.seeds.example_games`, ver `backend/README.md`); el workflow de GitHub Actions lo hace. Las peticiones de dispositivos necesitan además los datos iniciales (`python -m app.seeds`: modelos de dispositivo y emuladores). No hace falta la clave de RetroAchievements: la colección nunca llama a la API externa.
 
 Cada ejecución inventa su propio usuario, correo y contraseña, así que se puede repetir sin limpiar nada. No hay claves ni contraseñas reales en estos archivos. Ojo: cada ejecución deja una cuenta de prueba en la base a la que apunte la API.
 
 ## Antes de ejecutarla
 
-La API tiene que estar levantada en `http://127.0.0.1:8000` (ver el `README.md` principal), con las migraciones aplicadas y los datos de ejemplo cargados.
+La API tiene que estar levantada en `http://127.0.0.1:8000` (ver el `README.md` principal), con las migraciones aplicadas y los datos de ejemplo (`python -m app.seeds.example_games`) y los datos iniciales (`python -m app.seeds`) cargados.
 
 ## En la aplicación de Postman
 

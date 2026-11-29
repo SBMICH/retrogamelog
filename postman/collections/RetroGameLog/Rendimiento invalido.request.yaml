@@ -1,0 +1,30 @@
+$kind: http-request
+description: >-
+  Un valor de rendimiento fuera de los cuatro permitidos es 422 y el error no repite el comentario.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games/{{h8RegistroId}}/setups'
+order: 12220
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "device_id": {{h8DispositivoId}},
+      "performance": "excelente",
+      "comment": "Comentario privado de prueba"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('422: rendimiento inválido, sin repetir el comentario', function () {
+          pm.response.to.have.status(422);
+          pm.expect(pm.response.text()).to.not.include('Comentario privado de prueba');
+      });
+    language: text/javascript

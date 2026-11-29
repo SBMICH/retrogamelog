@@ -1,0 +1,35 @@
+$kind: http-request
+description: >-
+  Agrega un dispositivo con apodo y guarda su ID.
+method: POST
+url: '{{baseUrl}}/api/v1/me/devices'
+order: 12110
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "device_model_id": {{h8ModeloId}},
+      "nickname": "La morada"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: dispositivo creado con su modelo', function () {
+          pm.response.to.have.status(201);
+          const dispositivo = pm.response.json();
+          pm.expect(dispositivo).to.have.all.keys('id', 'device_model', 'nickname', 'created_at');
+          pm.expect(dispositivo.nickname).to.eql('La morada');
+          pm.expect(String(dispositivo.device_model.id)).to.eql(pm.collectionVariables.get('h8ModeloId'));
+          pm.expect(dispositivo.device_model).to.have.all.keys('id', 'brand', 'name');
+          pm.expect(dispositivo.device_model.brand).to.eql(pm.collectionVariables.get('h8ModeloMarca'));
+          pm.collectionVariables.set('h8DispositivoId', String(dispositivo.id));
+      });
+    language: text/javascript

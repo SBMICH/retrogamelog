@@ -1,0 +1,31 @@
+$kind: http-request
+description: >-
+  Agrega ese juego al registro de la cuenta propia y guarda el ID del registro.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 12050
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{h8JuegoId}},
+      "status": "playing"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: juego agregado', function () {
+          pm.response.to.have.status(201);
+          const registro = pm.response.json();
+          pm.expect(registro.setups).to.eql([]);
+          pm.collectionVariables.set('h8RegistroId', String(registro.id));
+      });
+    language: text/javascript

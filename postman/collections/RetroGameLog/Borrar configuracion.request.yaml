@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  Borra la configuración.
+method: DELETE
+url: '{{baseUrl}}/api/v1/me/setups/{{h8ConfiguracionId}}'
+order: 12310
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('204: configuración borrada', function () {
+          pm.response.to.have.status(204);
+      });
+    language: text/javascript

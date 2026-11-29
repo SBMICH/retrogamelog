@@ -1,0 +1,17 @@
+$kind: http-request
+description: >-
+  Toma un emulador del catálogo y guarda su ID y su nombre.
+method: GET
+url: '{{baseUrl}}/api/v1/emulators?size=1'
+order: 12030
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: hay un emulador', function () {
+          pm.response.to.have.status(200);
+          const items = pm.response.json().items;
+          pm.expect(items.length).to.be.at.least(1);
+          pm.collectionVariables.set('h8EmuladorId', String(items[0].id));
+          pm.collectionVariables.set('h8EmuladorNombre', items[0].name);
+      });
+    language: text/javascript

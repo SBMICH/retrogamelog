@@ -274,6 +274,8 @@ Los dispositivos de cada usuario (H8).
 | nickname | varchar(100) | Opcional. Ej.: "La morada" |
 | created_at | timestamptz | Por defecto `now()` |
 
+Reglas: `nickname` admite hasta 100 caracteres, sin caracteres de control, separadores de línea o de párrafo ni caracteres de formato; se le quitan los espacios de los extremos y un apodo vacío o solo de espacios se guarda como `null` (validado en la API). Borrar un usuario borra sus dispositivos (`ON DELETE CASCADE`). **Borrar un dispositivo con configuraciones (`play_setups`) no se permite**: la API responde 409 tras comprobarlo de forma explícita, porque la clave foránea de `play_setups.device_id` es diferida (ver `play_setups`).
+
 ### play_setups
 En qué dispositivo y con qué emulador se jugó un juego del registro, y cómo corrió (H8).
 
@@ -288,6 +290,13 @@ En qué dispositivo y con qué emulador se jugó un juego del registro, y cómo 
 | created_at | timestamptz | Por defecto `now()` |
 
 Regla: `device_id` debe pertenecer al mismo usuario que `user_game_id`. Se valida en el backend.
+
+Reglas:
+
+- `performance` solo admite esos cuatro valores; `comment` sigue las reglas de las notas (hasta 5000 caracteres, sin el carácter nulo, vacío se guarda como `null`; validado en la API).
+- Un mismo `user_game_id` puede tener varias configuraciones, incluso con el mismo dispositivo.
+- Al borrar un `user_games` se borran sus configuraciones (`ON DELETE CASCADE`).
+- `device_id` no tiene `ON DELETE` y su comprobación es diferida (`DEFERRABLE INITIALLY DEFERRED`), para que borrar un usuario funcione. Por eso la API no espera al error de la base: comprueba que no haya configuraciones antes de borrar un dispositivo (409), y bloquea la fila del dispositivo (`FOR KEY SHARE` al crear o mover una configuración, `FOR UPDATE` al borrar). La clave foránea diferida es la que impide que quede una configuración sin dispositivo; el bloqueo solo hace que, si ambas operaciones coinciden, la API responda 409 o 400 en lugar de un 500 al confirmar.
 
 ## Seguridad
 
