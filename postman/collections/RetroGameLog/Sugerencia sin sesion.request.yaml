@@ -1,0 +1,13 @@
+$kind: http-request
+description: >-
+  Sin token no se puede pedir una sugerencia.
+method: GET
+url: '{{baseUrl}}/api/v1/me/suggestion'
+order: 13110
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('401: hace falta iniciar sesión', function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript

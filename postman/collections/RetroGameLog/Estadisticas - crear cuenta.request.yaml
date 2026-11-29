@@ -1,0 +1,32 @@
+$kind: http-request
+description: >-
+  Crea una cuenta nueva solo para las pruebas de estadísticas y sugerencia, con variables propias (est*).
+method: POST
+url: '{{baseUrl}}/api/v1/auth/register'
+order: 13000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{estCorreo}}",
+      "username": "{{estUsuario}}",
+      "password": "{{estClave}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const azar = () => Math.random().toString(36).slice(2, 10);
+      const usuario = 'es_' + azar();
+      pm.collectionVariables.set('estUsuario', usuario);
+      pm.collectionVariables.set('estCorreo', usuario + '@example.com');
+      pm.collectionVariables.set('estClave', 'Zk7-' + azar() + '-' + azar());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('201: cuenta creada', function () {
+          pm.response.to.have.status(201);
+      });
+    language: text/javascript

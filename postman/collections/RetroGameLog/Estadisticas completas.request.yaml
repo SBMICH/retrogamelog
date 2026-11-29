@@ -1,0 +1,35 @@
+$kind: http-request
+description: >-
+  Totales por estado y consola, calificación media y terminados por año (B dos veces en años distintos, C una).
+method: GET
+url: '{{baseUrl}}/api/v1/me/stats'
+order: 13600
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: estadísticas de la cuenta', function () {
+          pm.response.to.have.status(200);
+          const e = pm.response.json();
+          pm.expect(e.total).to.eql(3);
+          pm.expect(e.by_status).to.eql({ playing: 0, backlog: 1, completed: 2, dropped: 0 });
+          pm.expect(e.by_platform.map((p) => p.count)).to.eql([2, 1]);
+          pm.expect(e.by_platform[0].platform).to.have.all.keys('id', 'name', 'short_name');
+          pm.expect(String(e.by_platform[0].platform.id)).to.eql(pm.collectionVariables.get('estConsolaB'));
+          pm.expect(e.average_rating).to.eql(7);
+          pm.expect(e.rated_count).to.eql(3);
+          pm.expect(e.completed_by_year.map((a) => [a.year, a.total])).to.eql([[2024, 2], [2023, 1]]);
+          const de2024 = e.completed_by_year[0].games;
+          pm.expect(de2024.map((g) => String(g.user_game_id))).to.eql([
+              pm.collectionVariables.get('estRegistroC'),
+              pm.collectionVariables.get('estRegistroB'),
+          ]);
+          pm.expect(de2024.map((g) => g.times)).to.eql([1, 1]);
+          pm.expect(de2024[0]).to.have.all.keys('user_game_id', 'game', 'cover_url', 'times');
+          pm.expect(de2024[0].game).to.have.all.keys('id', 'title', 'platform', 'release_year', 'icon_url');
+      });
+    language: text/javascript

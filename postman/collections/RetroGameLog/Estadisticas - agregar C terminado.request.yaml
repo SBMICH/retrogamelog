@@ -1,0 +1,31 @@
+$kind: http-request
+description: >-
+  Agrega el juego C como terminado el 2 de febrero de 2024, con calificación 6.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games'
+order: 13520
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{estToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "game_id": {{estJuegoC}},
+      "status": "completed",
+      "status_date": "2024-02-02",
+      "rating": 6
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201: agregado con su entrada completed', function () {
+          pm.response.to.have.status(201);
+          pm.collectionVariables.set('estRegistroC', String(pm.response.json().id));
+      });
+    language: text/javascript
