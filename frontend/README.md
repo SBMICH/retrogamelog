@@ -1,13 +1,15 @@
 # RetroGameLog - Frontend
 
-Aplicación React (TypeScript) creada con Vite. Pantallas actuales: inicio (estado de la API con `GET /health`), registro, inicio de sesión y Mi cuenta (`GET /api/v1/me`, protegida).
+Aplicación React (TypeScript) creada con Vite. Pantallas actuales: inicio (estado de la API con `GET /health`), registro, inicio de sesión, Mi cuenta (`GET /api/v1/me`, protegida), buscar juegos, ficha del juego, Mi registro (con el detalle de cada juego y su historial) y Mi historial.
 
 - **Sesión:** el token vive solo en `sessionStorage` y se borra al cerrar sesión, al cerrar la pestaña o si la API responde 401. Nunca va en la dirección, en cookies, en `localStorage` ni en la consola.
 - **Tema:** verde, en claro y oscuro (`docs/diseno-visual.md`). Sigue la preferencia del sistema; el interruptor "Modo oscuro" guarda la elección en `localStorage` (clave `rgl.theme`; no es un dato sensible).
-- **Letras:** paquetes de Fontsource (`@fontsource/krona-one`, `literata`, `ibm-plex-mono`), servidas desde el propio sitio. Caveat se instalará cuando haya notas del diario.
+- **Letras:** paquetes de Fontsource (`@fontsource/krona-one`, `literata`, `ibm-plex-mono` y `patrick-hand`), servidas desde el propio sitio. Patrick Hand solo se usa en las notas personales del diario y del registro.
 - **Cabecera y sesión:** la cabecera muestra "Mi cuenta / Cerrar sesión" mientras haya un token guardado, aunque ya haya caducado, hasta que se visita `#/cuenta` y la API responde 401 (comportamiento aceptado en la v0.1).
 - **Retry-After:** el backend la expone por CORS (`expose_headers=["Retry-After"]`, issue #48), así que el aviso del 429 muestra los minutos exactos que faltan. "Bloqueado hasta 15 minutos" queda solo como respaldo cuando la cabecera no llega.
-- **Rutas:** enrutado mínimo por `#` (`#/entrar`, `#/registro`, `#/cuenta`), sin dependencias.
+- **Rutas:** enrutado mínimo por `#`, sin dependencias: `#/entrar`, `#/registro`, `#/cuenta`, `#/juegos` (buscar), `#/juegos/{id}` (ficha), `#/mi-registro`, `#/mi-registro/{id}` y `#/historial`. Los ids van en la dirección; las notas, el token y los filtros nunca.
+- **Pantallas protegidas:** Mi registro, su detalle e Historial llevan a iniciar sesión sin sesión o ante un 401 (como Mi cuenta). La búsqueda y la ficha son públicas; la ficha pide `POST .../details` una sola vez si hay sesión y faltan detalles.
+- **Notas privadas:** solo viven en memoria mientras se muestran; no se escriben en la dirección, la consola ni `localStorage`/`sessionStorage`.
 - **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci --ignore-scripts` (ningún paquete ejecuta scripts al instalarse), `npm test` y `npm run build` en cada PR.
 
 ## Requisitos
@@ -59,10 +61,11 @@ Comprueba los tipos y genera los archivos en `dist/`. Se puede previsualizar con
 
 ```
 src/
-  api/          cliente de la API (client.ts, auth.ts)
+  api/          cliente de la API (client.ts, auth.ts, catalog.ts, tracker.ts)
   auth/         sesión y almacenamiento del token
-  components/   piezas reutilizables (Window, Switch, TextField, ApiStatus)
-  pages/        pantallas (inicio, registro, inicio de sesión, Mi cuenta)
+  components/   piezas reutilizables (Window, Switch, TextField, Field, GameArt, Stars, Pager, ConfirmAction, ApiStatus)
+  lib/          formatos y textos (estados, tipos, calificación, fechas) y manejo de errores 422
+  pages/        pantallas (inicio, registro, inicio de sesión, Mi cuenta, búsqueda, ficha, Mi registro, detalle, historial)
   router/       enrutado mínimo por "#"
   theme/        tema claro/oscuro
   test/         configuración de tests

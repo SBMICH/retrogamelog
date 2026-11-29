@@ -54,7 +54,7 @@ Reglas de color:
 | Logo "RETROGAMELOG" | Krona One |
 | Títulos y texto de lectura | Literata |
 | Botones, pestañas, etiquetas, fechas y cifras | IBM Plex Mono |
-| Solo las notas personales del diario | Caveat |
+| Solo las notas personales (diario y nota privada de cada juego) | Patrick Hand |
 
 - No se usa letra pixelada.
 - La fecha del día se muestra como en una agenda: "Sábado, 28 de noviembre", con "Semana 48 · noviembre 2026" encima.
@@ -66,7 +66,7 @@ Reglas de color:
 - **Lista de juegos:** filas con borde suave; la elegida en `--mark` con una flecha ▶ fija delante.
 - **Ficha del juego:** pantalla verde con una cuadrícula fina, esquina inferior derecha más redondeada y sombra interior ligera.
 - **Pendientes:** ventanas apiladas, con la de delante legible.
-- **Diario:** hoja rayada con margen; la fecha en el margen y las notas personales en Caveat.
+- **Diario:** hoja rayada con margen; la fecha en el margen y las notas personales en Patrick Hand.
 - **Calendario del mes:** días anotados en `--hi` y hoy en `--mark`.
 - **Interruptores:** píldora con un círculo que se desliza; encendido en `--mark`. No se usan casillas del navegador sin estilo.
 
