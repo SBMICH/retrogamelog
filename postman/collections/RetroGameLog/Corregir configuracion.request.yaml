@@ -1,0 +1,34 @@
+$kind: http-request
+description: >-
+  Cambia el rendimiento y borra el emulador y el comentario con null.
+method: PATCH
+url: '{{baseUrl}}/api/v1/me/setups/{{h8ConfiguracionId}}'
+order: 12230
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "performance": "issues",
+      "emulator_id": null,
+      "comment": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: rendimiento cambiado, emulador y comentario borrados', function () {
+          pm.response.to.have.status(200);
+          const c = pm.response.json();
+          pm.expect(c.performance).to.eql('issues');
+          pm.expect(c.emulator_id).to.eql(null);
+          pm.expect(c.emulator).to.eql(null);
+          pm.expect(c.comment).to.eql(null);
+      });
+    language: text/javascript

@@ -1,0 +1,32 @@
+$kind: http-request
+description: >-
+  Crea una cuenta de prueba propia para los dispositivos (no reutiliza la de otras peticiones).
+method: POST
+url: '{{baseUrl}}/api/v1/auth/register'
+order: 12000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{h8Correo}}",
+      "username": "{{h8Usuario}}",
+      "password": "{{h8Clave}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const azar = () => Math.random().toString(36).slice(2, 10);
+      const usuario = 'pm_' + azar();
+      pm.collectionVariables.set('h8Usuario', usuario);
+      pm.collectionVariables.set('h8Correo', usuario + '@example.com');
+      pm.collectionVariables.set('h8Clave', 'Zk7-' + azar() + '-' + azar());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('201: cuenta creada', function () {
+          pm.response.to.have.status(201);
+      });
+    language: text/javascript

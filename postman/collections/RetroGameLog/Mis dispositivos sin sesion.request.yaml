@@ -1,0 +1,13 @@
+$kind: http-request
+description: >-
+  Sin token no se pueden ver los dispositivos.
+method: GET
+url: '{{baseUrl}}/api/v1/me/devices'
+order: 12100
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('401: hace falta iniciar sesión', function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript

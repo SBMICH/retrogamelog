@@ -7,7 +7,7 @@ from sqlalchemy import Select, delete, select
 
 from app.api.deps import CurrentUser, DbSession
 from app.api.pagination import Page, Pagination, build_page, paginate
-from app.models import Game, GameStatus, LogEntry, PlaySetup, Platform, UserGame
+from app.models import Game, GameStatus, LogEntry, Platform, UserGame
 from app.schemas.user_games import (
     INT32_MAX,
     UserGameCreate,
@@ -16,6 +16,7 @@ from app.schemas.user_games import (
     UserGameUpdate,
     game_ref,
 )
+from app.services import devices as devices_service
 from app.services import user_games as service
 
 router = APIRouter(
@@ -75,9 +76,7 @@ def read_detail(db, user_id: int, user_game_id: int) -> dict | None:
         .where(LogEntry.user_game_id == user_game.id)
         .order_by(LogEntry.entry_date.desc(), LogEntry.id.desc())
     ).all()
-    setups = db.scalars(
-        select(PlaySetup).where(PlaySetup.user_game_id == user_game.id).order_by(PlaySetup.id)
-    ).all()
+    setups = devices_service.list_setups(db, user_game.id)
     return {
         **_item(user_game, game, platform),
         "notes": user_game.notes,

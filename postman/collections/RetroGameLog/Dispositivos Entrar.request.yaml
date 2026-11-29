@@ -1,0 +1,21 @@
+$kind: http-request
+description: >-
+  Inicia sesión con la cuenta propia de los dispositivos y guarda su token.
+method: POST
+url: '{{baseUrl}}/api/v1/auth/login'
+order: 12010
+body:
+  type: urlencoded
+  content:
+    - key: username
+      value: '{{h8Correo}}'
+    - key: password
+      value: '{{h8Clave}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: sesión iniciada', function () {
+          pm.response.to.have.status(200);
+          pm.collectionVariables.set('h8Token', pm.response.json().access_token);
+      });
+    language: text/javascript

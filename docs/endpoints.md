@@ -122,15 +122,27 @@ Los juegos y consolas de la fuente `ejemplo` (datos inventados para desarrollo, 
 
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
-| GET | `/api/v1/me/devices` | Sí | Mis dispositivos |
-| POST | `/api/v1/me/devices` | Sí | Agrega un dispositivo. Cuerpo: `device_model_id`, `nickname` opcional |
-| PATCH | `/api/v1/me/devices/{device_id}` | Sí | Cambia el apodo o el modelo |
-| DELETE | `/api/v1/me/devices/{device_id}` | Sí | Borra un dispositivo. 409 si tiene configuraciones asociadas |
-| POST | `/api/v1/me/games/{user_game_id}/setups` | Sí | Registra cómo corrió un juego. Cuerpo: `device_id`, `emulator_id` opcional, `performance`, `comment` opcional. 400 si el dispositivo no es mío |
-| PATCH | `/api/v1/me/setups/{setup_id}` | Sí | Corrige una configuración |
-| DELETE | `/api/v1/me/setups/{setup_id}` | Sí | Borra una configuración |
+| GET | `/api/v1/me/devices` | Sí | Mis dispositivos, por ID (el más antiguo primero). Paginado |
+| POST | `/api/v1/me/devices` | Sí | Agrega un dispositivo. Cuerpo: `device_model_id`, `nickname` opcional. 201; 400 si el modelo no existe |
+| PATCH | `/api/v1/me/devices/{device_id}` | Sí | Cambia el apodo o el modelo. 400 si el modelo no existe |
+| DELETE | `/api/v1/me/devices/{device_id}` | Sí | Borra un dispositivo. 204; 409 si tiene configuraciones asociadas (no se borra nada) |
+| POST | `/api/v1/me/games/{user_game_id}/setups` | Sí | Registra cómo corrió un juego. Cuerpo: `device_id`, `performance`, y opcionales `emulator_id` y `comment`. 201; 404 si el juego no está en mi registro; 400 si el dispositivo no es mío o no existe, o si el emulador no existe |
+| PATCH | `/api/v1/me/setups/{setup_id}` | Sí | Corrige una configuración. Las mismas reglas de 400 que al crear |
+| DELETE | `/api/v1/me/setups/{setup_id}` | Sí | Borra una configuración. 204 |
 
-Las configuraciones de un juego se leen dentro de `GET /api/v1/me/games/{user_game_id}`.
+Las configuraciones de un juego se leen dentro de `GET /api/v1/me/games/{user_game_id}`, en `setups`, ordenadas por ID.
+
+### Reglas de dispositivos y configuraciones
+
+- **Dispositivo:** cada elemento trae `id`, `device_model` (`id`, `brand`, `name`), `nickname` y `created_at`. `nickname` admite hasta 100 caracteres y rechaza (422) los caracteres de control (saltos de línea, tabulaciones, el carácter nulo), los separadores de línea y de párrafo (U+2028, U+2029) y los de formato (como U+202E). Se le quitan los espacios de los extremos, y un apodo vacío o solo de espacios se guarda como `null`. El modelo se elige entre los de `GET /api/v1/device-models`.
+- **Configuración:** cada una trae `id`, `device_id`, `emulator_id`, `device` (`id`, `nickname`, `device_model`), `emulator` (`id`, `name`, o `null` si se jugó sin emulador o en un port nativo), `performance`, `comment` y `created_at`. `device_id` y `emulator_id` se mantienen por compatibilidad con la primera versión de `SetupOut`; `device` y `emulator` son lo mismo con más detalle.
+- **`performance`:** `perfect`, `playable`, `issues` o `unplayable`. Cualquier otro valor es 422.
+- **`comment`:** las mismas reglas que las notas de Mi registro: hasta 5000 caracteres, sin el carácter nulo, `""` se guarda como `null`. Solo lo ve su dueño y no aparece en registros del servidor ni en errores (422 ni 500).
+- **Enteros estrictos y campos desconocidos:** los IDs del cuerpo (`device_model_id`, `device_id`, `emulator_id`) solo se aceptan como enteros JSON (no `"5"`, `5.0` ni `true`), y un campo desconocido es 422.
+- **PATCH cambia solo lo enviado.** `nickname: null`, `emulator_id: null` y `comment: null` borran el valor; `device_model_id`, `device_id` y `performance` no aceptan `null` (422). Un PATCH vacío responde 200 sin cambios.
+- **400 frente a 404:** un ID inválido dentro del cuerpo (modelo, dispositivo o emulador que no existe, o dispositivo ajeno) es 400, y no se distingue si no existe o es de otro usuario. Un ID de la URL que no existe o es ajeno (dispositivo, configuración o juego) es 404.
+- **Un juego puede tener varias configuraciones**, incluso con el mismo dispositivo.
+- **Borrados:** quitar un juego de mi registro borra sus configuraciones; borrar un usuario borra sus dispositivos y configuraciones. Borrar un dispositivo con configuraciones es 409. La comprobación es explícita en la API porque la clave foránea de la base es diferida (solo fallaría al confirmar). Lo que impide que quede una configuración sin dispositivo es esa clave foránea; el bloqueo de la fila del dispositivo solo hace que, si crear una configuración y borrar su dispositivo coinciden, la API responda 409 o 400 en lugar de un 500.
 
 ## Estadísticas y sugerencia (H9, H10)
 

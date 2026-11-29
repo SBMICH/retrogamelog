@@ -67,6 +67,13 @@ jobs:
         run: |
           alembic upgrade head
 
+      - name: Cargar los datos iniciales
+        # Modelos de dispositivo y emuladores: la coleccion de dispositivos los necesita. No hace
+        # falta APP_ENV: este comando no lo pide.
+        working-directory: backend
+        run: |
+          python -m app.seeds
+
       - name: Cargar los datos de ejemplo
         # Juegos y consolas inventados (fuente "ejemplo"): la coleccion busca sobre ellos y no
         # necesita la clave de RetroAchievements. El comando solo corre contra una base local.

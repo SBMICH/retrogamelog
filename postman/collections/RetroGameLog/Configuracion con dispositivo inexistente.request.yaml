@@ -1,0 +1,28 @@
+$kind: http-request
+description: >-
+  Un dispositivo que no existe (o no es mío) es 400.
+method: POST
+url: '{{baseUrl}}/api/v1/me/games/{{h8RegistroId}}/setups'
+order: 12210
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{h8Token}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "device_id": 2147483647,
+      "performance": "perfect"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('400: el dispositivo no existe', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript

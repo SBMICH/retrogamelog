@@ -1,0 +1,18 @@
+$kind: http-request
+description: >-
+  Toma dos modelos de dispositivo del catálogo (cargado con los datos iniciales) y guarda sus ID.
+method: GET
+url: '{{baseUrl}}/api/v1/device-models?size=2'
+order: 12020
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('200: hay al menos dos modelos', function () {
+          pm.response.to.have.status(200);
+          const items = pm.response.json().items;
+          pm.expect(items.length).to.be.at.least(2);
+          pm.collectionVariables.set('h8ModeloId', String(items[0].id));
+          pm.collectionVariables.set('h8OtroModeloId', String(items[1].id));
+          pm.collectionVariables.set('h8ModeloMarca', items[0].brand);
+      });
+    language: text/javascript

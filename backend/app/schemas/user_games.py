@@ -17,7 +17,7 @@ from pydantic import (
 )
 
 from app.models import GameStatus, LogKind, Performance
-from app.schemas.catalog import GameListItem, PlatformRef
+from app.schemas.catalog import DeviceModelOut, EmulatorOut, GameListItem, PlatformRef
 from app.services import user_games as service
 
 INT32_MAX = 2_147_483_647
@@ -117,12 +117,24 @@ class LogEntryItem(LogEntryOut):
     game: GameListItem
 
 
+class SetupDevice(BaseModel):
+    """El dispositivo de una configuración, con su modelo."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nickname: str | None
+    device_model: DeviceModelOut
+
+
 class SetupOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     device_id: int
     emulator_id: int | None
+    device: SetupDevice
+    emulator: EmulatorOut | None
     performance: Performance
     comment: str | None
     created_at: datetime
