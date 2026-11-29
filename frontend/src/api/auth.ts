@@ -123,7 +123,7 @@ async function toApiError(response: Response): Promise<ApiError> {
   );
 }
 
-async function send(url: string, init: RequestInit): Promise<Response> {
+export async function send(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, init);
