@@ -21,8 +21,8 @@
   --font-logo: "Krona One", Georgia, serif;
   --font-read: "Literata", Georgia, serif;
   --font-ui: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  /* Caveat (solo notas personales): sin el paquete instalado cae a una letra manuscrita del sistema. */
-  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  /* Patrick Hand: solo para las notas personales. */
+  --font-hand: "Patrick Hand", "Segoe Print", "Bradley Hand", cursive;
 }
 
 /* Oscuro: por preferencia del sistema, salvo que se haya elegido claro a mano. */
@@ -517,7 +517,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .row .stars5 svg { width: 16px; height: 16px; }
 .row .rating .num { font-size: 0.75rem; color: var(--ink2); }
 
-/* Diario: hoja rayada con margen; la fecha en el margen y las notas en Caveat. */
+/* Diario: hoja rayada con margen; la fecha en el margen y las notas en Patrick Hand. */
 .lined {
   background: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
   background-color: var(--sheet);

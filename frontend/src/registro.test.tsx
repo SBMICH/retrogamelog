@@ -525,7 +525,7 @@ describe("Mi historial (#/historial)", () => {
     expect(window.sessionStorage.getItem("rgl.token")).toBeNull();
   });
 
-  it("dibuja el diario con la fecha en el margen, la nota en Caveat y enlace al juego", async () => {
+  it("dibuja el diario con la fecha en el margen, la nota a mano y enlace al juego", async () => {
     signIn();
     mockApi({ "GET /api/v1/me/log": () => json(200, page(ENTRIES)) });
     const { container } = open("#/historial");
