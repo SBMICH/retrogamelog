@@ -6,9 +6,9 @@ import { Window } from "../components/Window";
 import { useMounted } from "../hooks/useMounted";
 
 /**
- * Texto claro para el bloqueo. La API manda los segundos en Retry-After, pero hoy el backend no
- * expone esa cabecera por CORS: en el navegador llega como null (el caso real por ahora). Sin ella
- * solo se sabe el máximo del bloqueo, 15 minutos, y por eso se dice "hasta 15 minutos".
+ * Texto claro para el bloqueo. La API manda los segundos que faltan en Retry-After y la expone por
+ * CORS, así que el navegador puede leerla. Si la cabecera falta o no es válida llega como null: en
+ * ese caso solo se sabe el máximo del bloqueo, 15 minutos, y por eso se dice "hasta 15 minutos".
  */
 export function lockoutMessage(retryAfter: number | null): string {
   const intro = "Demasiados intentos fallidos con este correo.";
