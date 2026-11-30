@@ -28,7 +28,7 @@ export function Window({
         <Heading
           id={titleId}
           className="window-title"
-          tabIndex={level === 1 ? -1 : undefined}
+          tabIndex={-1}
         >
           {title}
         </Heading>

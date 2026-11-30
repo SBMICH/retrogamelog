@@ -10,7 +10,8 @@ interface StarsProps {
 
 const STAR_PATH = "M12 3.2l2.6 5.5 6 .7-4.4 4.2 1.2 6L12 16.6l-5.4 3 1.2-6L3.4 9.4l6-.7z";
 
-function Row() {
+/** Las cinco estrellas dibujadas (la base y el relleno usan la misma fila). */
+export function StarRow() {
   return (
     <>
       {[0, 1, 2, 3, 4].map((n) => (
@@ -36,10 +37,10 @@ export function Stars({ value, onChange, disabled = false }: StarsProps) {
   const drawing = (
     <>
       <span className="base">
-        <Row />
+        <StarRow />
       </span>
       <span className="fill" style={{ width }}>
-        <Row />
+        <StarRow />
       </span>
     </>
   );

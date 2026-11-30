@@ -93,10 +93,16 @@ export async function searchGames(
   return (await response.json()) as Page<GameListItem>;
 }
 
-async function listAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+/** Pide todas las páginas de un listado (hasta 20 de 100). Con `token`, es un listado de /me. */
+export async function listAll<T>(
+  path: string,
+  signal?: AbortSignal,
+  token?: string,
+): Promise<T[]> {
   const items: T[] = [];
+  const headers = token ? authHeaders(token) : undefined;
   for (let page = 1; page <= 20; page += 1) {
-    const response = await send(withQuery(path, { page, size: 100 }), { signal });
+    const response = await send(withQuery(path, { page, size: 100 }), { headers, signal });
     const body = (await response.json()) as Page<T>;
     items.push(...body.items);
     if (items.length >= body.total || body.items.length === 0) break;

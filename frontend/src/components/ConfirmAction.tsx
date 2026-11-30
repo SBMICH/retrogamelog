@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 interface ConfirmActionProps {
   label: string;
+  /** Nombre accesible del botón si hay varios iguales en la pantalla (el texto visible es `label`). */
+  ariaLabel?: string;
   question: string;
   confirmLabel: string;
   busy?: boolean;
@@ -11,6 +13,7 @@ interface ConfirmActionProps {
 /** Acción destructiva que pide confirmación en la misma pantalla antes de ejecutarse. */
 export function ConfirmAction({
   label,
+  ariaLabel,
   question,
   confirmLabel,
   busy = false,
@@ -33,7 +36,13 @@ export function ConfirmAction({
 
   if (!asking) {
     return (
-      <button ref={trigger} type="button" className="btn" onClick={() => setAsking(true)}>
+      <button
+        ref={trigger}
+        type="button"
+        className="btn"
+        aria-label={ariaLabel}
+        onClick={() => setAsking(true)}
+      >
         {label}
       </button>
     );
