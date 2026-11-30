@@ -21,6 +21,7 @@ import { GameArt } from "../components/GameArt";
 import { SetupsSection } from "../components/SetupsSection";
 import { Stars } from "../components/Stars";
 import { Window } from "../components/Window";
+import { useEditFocus } from "../hooks/useEditFocus";
 import { useMounted } from "../hooks/useMounted";
 import { fieldMessages } from "../lib/errors";
 import {
@@ -358,7 +359,11 @@ export function MyGameDetailPage({ id, navigate }: Props) {
                 logAction(`log-${entry.id}`, () => updateLogEntry(token, entry.id, changes))
               }
               onDelete={() =>
-                void logAction(`log-${entry.id}`, () => deleteLogEntry(token, entry.id))
+                logAction(`log-${entry.id}`, () => deleteLogEntry(token, entry.id)).then((done) => {
+                  // La fila con el foco desaparece: el foco pasa al título de la ventana.
+                  if (done) document.getElementById("log-title")?.focus();
+                  return done;
+                })
               }
             />
           ))}
@@ -415,9 +420,12 @@ function LogRow({
   error: unknown;
   busy: boolean;
   onSave: (changes: { entry_date?: string; note?: string | null }) => Promise<boolean>;
-  onDelete: () => void;
+  /** true si se borró; si falla, la fila sigue y el foco debe quedarse en ella. */
+  onDelete: () => Promise<boolean>;
 }) {
   const [editing, setEditing] = useState(false);
+  const editButton = useEditFocus(editing, `edit-date-${entry.id}`);
+  const row = useRef<HTMLLIElement>(null);
   const [date, setDate] = useState(entry.entry_date);
   const [note, setNote] = useState(entry.note ?? "");
 
@@ -479,7 +487,7 @@ function LogRow({
   }
 
   return (
-    <li className="log-item">
+    <li ref={row} className="log-item">
       <p className="log-head">
         <b>{KIND_LABELS[entry.kind]}</b> <span className="mono">{shortDate(entry.entry_date)}</span>
       </p>
@@ -487,6 +495,7 @@ function LogRow({
       <ErrorBox error={error} />
       <div className="actions">
         <button
+          ref={editButton}
           type="button"
           className="btn"
           onClick={() => {
@@ -502,7 +511,17 @@ function LogRow({
           question="¿Borrar esta entrada del historial? No cambia el estado del juego."
           confirmLabel="Sí, borrar"
           busy={busy}
-          onConfirm={onDelete}
+          onConfirm={() =>
+            void onDelete().then((done) => {
+              // Si falló, el botón de confirmar ya no existe: el foco vuelve a "Borrar entrada".
+              // Solo el hijo directo: si el usuario reabrió la confirmación, no se le quita el foco.
+              if (!done) {
+                row.current
+                  ?.querySelector<HTMLButtonElement>(":scope > .actions > button:last-child")
+                  ?.focus();
+              }
+            })
+          }
         />
       </div>
     </li>
