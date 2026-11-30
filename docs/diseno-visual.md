@@ -39,6 +39,9 @@ Cada tema es una paleta inspirada en los colores de una consola. Todos usan las 
 | `--lcd` | Fondo de la pantalla de la ficha | `#9bbc0f` | `#1c3510` |
 | `--lcd-ink` | Texto de la pantalla | `#0f380f` | `#b6d96a` |
 | `--lcd-dim` | Líneas de la pantalla | `#8bac0f` | `#2a4a17` |
+| `--lcd-grid` | Cuadrícula fina de la pantalla (4 px) | `rgb(15 56 15 / 0.08)` | `rgb(182 217 106 / 0.06)` |
+
+`--lcd-grid` es la tinta de la pantalla (`--lcd-ink`) casi transparente. La pantalla lleva además una sombra interior ligera, `inset 3px 3px 0 rgb(0 0 0 / 0.12)`, que la hunde un poco en su marco. Son las únicas transparencias de la paleta y solo se usan en la ficha.
 
 Reglas de color:
 
