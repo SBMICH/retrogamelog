@@ -17,8 +17,9 @@ import time
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from typing import Self
 from urllib.parse import quote, quote_plus
 
 import httpx
@@ -117,7 +118,7 @@ class RetroAchievementsClient:
         for name in HTTP_LOGGERS:
             logging.getLogger(name).addFilter(self._log_filter)
 
-    def __enter__(self) -> "RetroAchievementsClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc_info) -> None:
@@ -183,7 +184,7 @@ class RetroAchievementsClient:
                 response = self._http.get(endpoint, params={"y": self._api_key, **params})
             except TEMPORARY_NETWORK_ERRORS as error:
                 reason, temporary = f"error de red ({type(error).__name__})", True
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
                 # El texto de la excepción puede incluir la URL: solo se informa su tipo.
                 reason, temporary = f"error al hacer la petición ({type(error).__name__})", False
             else:
@@ -237,7 +238,7 @@ def _retry_after_seconds(value: str | None) -> float | None:
         return float(value)
     try:
         when = parsedate_to_datetime(value)
-        return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+        return max(0.0, (when - datetime.now(UTC)).total_seconds())
     except (TypeError, ValueError):
         return None
 

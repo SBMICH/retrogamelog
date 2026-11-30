@@ -69,6 +69,8 @@ export function GamePage({ id, navigate }: Props) {
   // La descarga de detalles se pide una sola vez por juego (los reintentos son a mano).
   const requestedFor = useRef<number | null>(null);
   const currentId = useRef(id);
+  // Se actualiza al renderizar a propósito: los efectos y las respuestas tardías leen siempre el id actual.
+  // eslint-disable-next-line react-hooks/refs
   currentId.current = id;
 
   useEffect(() => {

@@ -2,14 +2,9 @@
 
 import logging
 import traceback
+from datetime import date
 
 import pytest
-from sqlalchemy import func, select
-from sqlalchemy.exc import DBAPIError
-from sqlalchemy.orm import Session
-
-from app.models import LogEntry
-from app.services import user_games as servicio
 from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
 from registro_fakes import (
     HISTORIAL,
@@ -20,7 +15,12 @@ from registro_fakes import (
     detalle,
     entradas,
 )
-from datetime import date
+from sqlalchemy import func, select
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
+
+from app.models import LogEntry
+from app.services import user_games as servicio
 
 HOY = date(2026, 6, 15)
 MARCA = "NOTA-DE-HISTORIAL-71c2"
@@ -164,7 +164,7 @@ def test_agregar_entrada_a_un_juego_que_no_existe_es_404(client):
 def test_fechas_del_historial_hasta_manana_incluido(client, juego, hoy_fijo):
     cabeceras = sesion(client)
     registro = agregado(client, cabeceras, juego.id)
-    pedir = lambda fecha: agregar_entrada(  # noqa: E731
+    pedir = lambda fecha: agregar_entrada(
         client, cabeceras, registro["id"], kind="note", entry_date=fecha
     ).status_code
 
@@ -267,7 +267,7 @@ def test_filtros_de_fecha_incluyen_los_extremos(client, con_historial):
 def test_filtro_por_tipo_y_combinado(client, con_historial):
     cabeceras, _, _, _ = con_historial
 
-    tipos = lambda **p: [e["kind"] for e in historial(client, cabeceras, **p)["items"]]  # noqa: E731
+    tipos = lambda **p: [e["kind"] for e in historial(client, cabeceras, **p)["items"]]
 
     assert tipos(kind="started") == ["started", "started"]
     assert tipos(kind="note") == ["note"]

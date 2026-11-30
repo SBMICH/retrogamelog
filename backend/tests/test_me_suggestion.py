@@ -1,14 +1,14 @@
 """Sugerencia de qué jugar: un juego al azar del backlog, con pesos por prioridad (H10)."""
 
 import pytest
+from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
+from registro_fakes import REGISTRO_JUEGOS, agregado
 from sqlalchemy import func, select
 
 from app.api.routes import me_stats
 from app.api.routes.me_stats import get_random
 from app.main import app
 from app.models import LogEntry, UserGame
-from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
-from registro_fakes import REGISTRO_JUEGOS, agregado
 
 SUGERENCIA = "/api/v1/me/suggestion"
 

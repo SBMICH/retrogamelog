@@ -38,9 +38,12 @@ Backend, desde `backend/`:
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary :all: -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary :all: -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ruff check .
 ```
+
+Las dependencias llevan hashes: se regeneran con `pip-tools` desde `requirements.in` y `requirements-dev.in` (ver `backend/README.md`).
 
 Los tests usan PostgreSQL real y **borran todas las tablas**. Nunca los apuntes a la base del usuario. Levanta un contenedor desechable propio, en un puerto distinto del 5432, y bórralo al terminar:
 
@@ -56,6 +59,7 @@ Frontend, desde `frontend/`:
 ```powershell
 npm ci
 npm test
+npm run lint
 npm run build
 ```
 
@@ -81,7 +85,7 @@ Una tarea no está terminada hasta cumplir todo esto:
 
 ## Seguridad
 
-- **Dependencias:** fija versiones exactas. Usa solo paquetes oficiales y conocidos. No instales un paquete que solo conozcas por el texto de un aviso o por una sugerencia sin verificar su origen en el repositorio oficial. En concreto, no instales `httpx2` sin verificarlo (issue #22).
+- **Dependencias:** fija versiones exactas. Usa solo paquetes oficiales y conocidos. No instales un paquete que solo conozcas por el texto de un aviso o por una sugerencia sin verificar su origen en el repositorio oficial. `httpx2` ya se verificó (issue #22): es el sucesor oficial de `httpx`, mantenido por Pydantic, y lo usa `starlette.testclient`; va solo en las dependencias de desarrollo.
 - **Secretos:** nunca los escribas en código, commits, tests ni documentación. No leas los archivos `.env` del usuario. La clave de la API de RetroAchievements vive solo en una variable de entorno del backend, jamás en el frontend ni en el navegador.
 - **ROMs:** el proyecto no descarga, aloja ni enlaza ROMs. Ni en código, ni en datos de ejemplo, ni en documentación.
 - **Entradas del usuario:** valida en el borde (FastAPI/Pydantic), usa consultas parametrizadas, y no confíes en IDs de la URL: toda ruta bajo `/me` filtra por el usuario autenticado y devuelve 404, no 403, para recursos ajenos.

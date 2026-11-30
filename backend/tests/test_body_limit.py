@@ -4,13 +4,13 @@ import asyncio
 import json
 
 import pytest
+from catalog_fakes import client, crear_consola, crear_juego, sesion  # noqa: F401
 from fastapi.testclient import TestClient
+from registro_fakes import REGISTRO_JUEGOS, agregado
 
 from app.core.body_limit import BodyLimitMiddleware, BodyTooLarge
 from app.core.config import DEFAULT_CORS_ORIGINS, MAX_BODY_BYTES
 from app.main import app
-from catalog_fakes import client, crear_consola, crear_juego, sesion  # noqa: F401
-from registro_fakes import REGISTRO_JUEGOS, agregado
 
 DETALLE_413 = {"detail": "La petición es demasiado grande."}
 ORIGEN = DEFAULT_CORS_ORIGINS[0]
@@ -95,7 +95,7 @@ def test_el_413_no_lleva_cors_para_un_origen_desconocido():
     assert "access-control-allow-origin" not in respuesta.headers
 
 
-def test_una_nota_de_5000_caracteres_de_4_bytes_cabe(client, db):  # noqa: F811
+def test_una_nota_de_5000_caracteres_de_4_bytes_cabe(client, db):
     consola = crear_consola(db, "Consola Uno", external_id="7")
     juego = crear_juego(db, "Juego de prueba", consola)
     cabeceras = sesion(client)
@@ -116,7 +116,7 @@ def test_una_nota_de_5000_caracteres_de_4_bytes_cabe(client, db):  # noqa: F811
     assert respuesta.json()["note"] == nota
 
 
-def test_una_nota_de_5000_caracteres_con_escapes_u_cabe(client, db):  # noqa: F811
+def test_una_nota_de_5000_caracteres_con_escapes_u_cabe(client, db):
     consola = crear_consola(db, "Consola Uno", external_id="7")
     juego = crear_juego(db, "Juego de prueba", consola)
     cabeceras = sesion(client)

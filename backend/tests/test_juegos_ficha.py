@@ -3,18 +3,10 @@
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC
 
 import httpx
 import pytest
-from sqlalchemy.exc import OperationalError
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
-
-from app.core.config import MAX_DETAILS_REQUESTS
-from app.main import app
-from app.services import game_details, ra_game
-from app.models import DetailsUsage, Game, GameGenre, Genre
-from importer_fakes import FAKE_KEY
 from catalog_fakes import (  # noqa: F401
     FakeGameApi,
     client,
@@ -25,6 +17,15 @@ from catalog_fakes import (  # noqa: F401
     sesion,
     sin_red,
 )
+from fastapi.testclient import TestClient
+from importer_fakes import FAKE_KEY
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import OperationalError
+
+from app.core.config import MAX_DETAILS_REQUESTS
+from app.main import app
+from app.models import DetailsUsage, Game, GameGenre, Genre
+from app.services import game_details, ra_game
 
 
 def ficha(client, juego_id):
@@ -45,7 +46,7 @@ def juego(db):
 
 
 def test_ficha_publica_con_lo_guardado(db, client):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     consola = crear_consola(db, "Consola Uno")
     juego = crear_juego(
@@ -57,7 +58,7 @@ def test_ficha_publica_con_lo_guardado(db, client):
         developer="Estudio X",
         icon_url="https://x.example/i.png",
         cover_url="https://x.example/c.png",
-        details_fetched_at=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        details_fetched_at=datetime(2026, 1, 1, tzinfo=UTC),
     )
     cuerpo = ficha(client, juego.id).json()  # sin token
     assert cuerpo == {

@@ -6,12 +6,12 @@ import sys
 from pathlib import Path
 
 import pytest
+from catalog_fakes import client, ra, sesion, sin_red  # noqa: F401
 from sqlalchemy import func, select
 
 from app.models import Game, GameGenre, Genre, Platform
 from app.seeds import example_games
 from app.seeds.example_games import GAMES, PLATFORMS, load_example_games, refusal_reason
-from catalog_fakes import client, ra, sesion, sin_red  # noqa: F401
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 ENTORNO_LOCAL = {
@@ -102,6 +102,7 @@ def test_el_comando_se_niega_y_no_toca_la_base(db):
     entorno["DATABASE_URL"] = "postgresql+psycopg://test:test@db.ejemplo.com:5432/test"
     resultado = subprocess.run(
         [sys.executable, "-m", "app.seeds.example_games"],
+        check=False,
         cwd=BACKEND_DIR,
         env=entorno,
         capture_output=True,
@@ -118,6 +119,7 @@ def test_el_comando_carga_contra_la_base_local(db):
     for _ in range(2):
         resultado = subprocess.run(
             [sys.executable, "-m", "app.seeds.example_games"],
+            check=False,
             cwd=BACKEND_DIR,
             env=entorno,
             capture_output=True,

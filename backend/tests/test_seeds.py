@@ -44,6 +44,7 @@ def escribir(tmp_path, contenido):
 def ejecutar_comando(env):
     return subprocess.run(
         [sys.executable, "-m", "app.seeds"],
+        check=False,
         cwd=BACKEND_DIR,
         env={**env, "PYTHONIOENCODING": "utf-8"},
         capture_output=True,

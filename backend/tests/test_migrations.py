@@ -1,11 +1,11 @@
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.runtime.migration import MigrationContext
+from conftest import alembic_config
 from sqlalchemy import inspect, text
 
 from app.db.base import Base
 from app.db.session import engine
-from conftest import alembic_config
 
 
 def test_migracion_se_aplica_y_se_revierte(schema):

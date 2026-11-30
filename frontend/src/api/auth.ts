@@ -96,7 +96,7 @@ function translateIssue(issue: PydanticIssue): FieldIssue {
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
-  let body: unknown = null;
+  let body: unknown;
   try {
     body = await response.json();
   } catch {

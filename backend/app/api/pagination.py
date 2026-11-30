@@ -1,6 +1,6 @@
 """Paginación común de todos los listados (ver docs/endpoints.md, Convenciones)."""
 
-from typing import Annotated, Generic, TypeVar
+from typing import Annotated
 
 from fastapi import Depends, Query
 from pydantic import BaseModel
@@ -11,9 +11,6 @@ DEFAULT_PAGE_SIZE = 20
 MAX_PAGE_SIZE = 100
 # Evita desplazamientos absurdos que desbordarían el entero de la base de datos.
 MAX_PAGE = 1_000_000
-
-T = TypeVar("T")
-
 
 class PageParams:
     def __init__(
@@ -30,7 +27,7 @@ class PageParams:
 Pagination = Annotated[PageParams, Depends()]
 
 
-class Page(BaseModel, Generic[T]):
+class Page[T](BaseModel):
     items: list[T]
     total: int
     page: int

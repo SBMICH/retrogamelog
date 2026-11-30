@@ -1,9 +1,9 @@
 """Listados públicos del catálogo y paginación común."""
 
 import pytest
+from catalog_fakes import client, sin_red  # noqa: F401
 
 from app.models import DeviceModel, Emulator, Genre, Platform
-from catalog_fakes import client, sin_red  # noqa: F401
 
 LISTADOS = ["/platforms", "/genres", "/device-models", "/emulators"]
 

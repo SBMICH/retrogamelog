@@ -1,9 +1,9 @@
 """Búsqueda de juegos: filtros, texto sin acentos ni mayúsculas, orden e índice."""
 
+from catalog_fakes import client, crear_consola, crear_juego, sin_red  # noqa: F401
 from sqlalchemy import text
 
 from app.api.routes.games import build_search_statement
-from catalog_fakes import client, crear_consola, crear_juego, sin_red  # noqa: F401
 
 GAMES = "/api/v1/games"
 

@@ -51,16 +51,45 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
 
       - name: Instalar dependencias
-        # Solo paquetes ya compilados (wheels): evita ejecutar scripts de
-        # instalacion de paquetes fuente durante el CI.
+        # --require-hashes: cada paquete debe coincidir con el hash fijado en
+        # requirements-dev.txt. Solo paquetes ya compilados (wheels): evita
+        # ejecutar scripts de instalacion de paquetes fuente durante el CI.
         run: |
-          python -m pip install --only-binary :all: -r requirements-dev.txt
+          python -m pip install --require-hashes --only-binary :all: -r requirements-dev.txt
 
       - name: Ejecutar pytest
         env:
           # Credenciales de la base efimera de arriba, no un secreto.
           DATABASE_URL: postgresql+psycopg://test:test@localhost:5432/test
         run: python -m pytest
+
+  # Job aparte para que un fallo de estilo se vea separado de un fallo de tests.
+  lint:
+    name: Linter del backend (ruff)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r requirements-dev.txt
+
+      - name: Ejecutar ruff
+        run: python -m ruff check .
 
   # Pendiente: job de SonarCloud (analisis estatico y cobertura). Debera
   # depender de "tests" (needs: tests), generar coverage.xml y usar el secreto

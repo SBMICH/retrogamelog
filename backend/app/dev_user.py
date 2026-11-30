@@ -39,7 +39,7 @@ def refusal_reason(environ: Mapping[str, str]) -> str | None:
 
     try:
         url = make_url(environ.get("DATABASE_URL", ""))
-    except Exception:
+    except Exception:  # noqa: BLE001
         # El error original puede citar la URL, con su contraseña.
         return "DATABASE_URL falta o no es válida."
     if url.host not in LOCAL_HOSTS:

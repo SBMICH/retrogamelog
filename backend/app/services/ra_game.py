@@ -16,6 +16,7 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass
+from typing import Self
 
 import httpx
 
@@ -70,7 +71,7 @@ class GameDetailsClient:
         for name in HTTP_LOGGERS:
             logging.getLogger(name).addFilter(self._log_filter)
 
-    def __enter__(self) -> "GameDetailsClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc_info) -> None:
@@ -87,7 +88,7 @@ class GameDetailsClient:
                 response = self._http.get(endpoint, params={"y": self._api_key, **params})
             except TEMPORARY_NETWORK_ERRORS as error:
                 reason, retry = f"error de red ({type(error).__name__})", True
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
                 # El texto de la excepción puede incluir la URL: solo se informa su tipo.
                 reason, retry = f"error al hacer la petición ({type(error).__name__})", False
             else:

@@ -1,11 +1,11 @@
 """Estadísticas personales: totales, consolas, calificación media y terminados por año (H9)."""
 
 import pytest
+from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
+from registro_fakes import REGISTRO_JUEGOS, agregado, cambiar
 from sqlalchemy import func, select
 
 from app.models import LogEntry, UserGame
-from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
-from registro_fakes import REGISTRO_JUEGOS, agregado, cambiar
 
 ESTADISTICAS = "/api/v1/me/stats"
 

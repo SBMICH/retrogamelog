@@ -6,15 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeout
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
-from sqlalchemy.orm import Session
-
-from app.main import app
-from app.db.session import engine
-from app.models import Performance, PlaySetup, User
-from app.services import user_games as games_servicio
-from app.services import devices as servicio
 from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
 from devices_fakes import (
     CONFIGURACIONES,
@@ -24,7 +15,16 @@ from devices_fakes import (
     crear_modelo,
     dispositivo,
 )
+from fastapi.testclient import TestClient
 from registro_fakes import REGISTRO_JUEGOS, agregado, detalle
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from app.db.session import engine
+from app.main import app
+from app.models import Performance, PlaySetup, User
+from app.services import devices as servicio
+from app.services import user_games as games_servicio
 
 MARCA = "COMENTARIO-PRIVADO-5d1e"
 

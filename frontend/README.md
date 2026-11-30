@@ -12,7 +12,7 @@ Aplicación React (TypeScript) creada con Vite. Pantallas actuales: inicio (esta
 - **Calificación media:** las estadísticas dibujan la media (escala 1 a 10) con las cinco estrellas rellenas en proporción y la cifra sobre 5 con un decimal y coma ("3,7 de 5").
 - **Pantallas protegidas:** Mi registro, su detalle, Historial, Dispositivos, Estadísticas y Sugerencia llevan a iniciar sesión sin sesión o ante un 401 (como Mi cuenta). La búsqueda y la ficha son públicas; la ficha pide `POST .../details` una sola vez si hay sesión y faltan detalles.
 - **Notas privadas:** solo viven en memoria mientras se muestran; no se escriben en la dirección, la consola ni `localStorage`/`sessionStorage`.
-- **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci --ignore-scripts` (ningún paquete ejecuta scripts al instalarse), `npm test` y `npm run build` en cada PR.
+- **CI:** `.github/workflows/frontend-ci.yml` ejecuta `npm ci --ignore-scripts` (ningún paquete ejecuta scripts al instalarse), `npm test` y `npm run build` en cada PR, y un job aparte con `npm run lint`.
 
 ## Requisitos
 
@@ -50,6 +50,16 @@ npm test
 ```
 
 Los tests usan Vitest y Testing Library y simulan `fetch`, por lo que no necesitan el backend.
+
+## Linter
+
+```powershell
+npm run lint
+```
+
+ESLint con la configuración plana de `eslint.config.js`: las reglas recomendadas de ESLint, typescript-eslint y eslint-plugin-react-hooks. Está desactivada una regla nueva de este último, `react-hooks/set-state-in-effect`, porque obligaría a reescribir la forma de cargar datos de casi todas las pantallas. Otra, `react-hooks/refs`, se desactiva solo en la línea de `GamePage.tsx` que escribe una referencia al renderizar a propósito. El CI lo ejecuta en un job aparte (`Frontend CI`, "Linter del frontend").
+
+`typescript` está declarado como alias de `@typescript/typescript6` (la API de TypeScript 6.0, que typescript-eslint necesita) y TypeScript 7 como `typescript7` (`npm run build` ejecuta su `tsc` directamente, porque el `tsc` de `node_modules/.bin` es el de TypeScript 6). Es la forma que recomienda el anuncio de TypeScript 7.0 mientras typescript-eslint no admita TypeScript 7. Cuando lo admita (7.1 o posterior), se puede volver a un único paquete `typescript`.
 
 ## Construir para producción
 

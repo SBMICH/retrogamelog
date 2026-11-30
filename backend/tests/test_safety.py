@@ -1,5 +1,4 @@
 import pytest
-
 from conftest import es_base_de_pruebas
 
 
