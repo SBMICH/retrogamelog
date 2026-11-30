@@ -168,6 +168,9 @@ describe("detalle de mi juego (#/mi-registro/{id})", () => {
   ) {
     return {
       "GET /api/v1/me/games/7": () => json(200, state.detail),
+      // La sección "Cómo corrió" pide mis dispositivos y los emuladores.
+      "GET /api/v1/me/devices": () => json(200, page([])),
+      "GET /api/v1/emulators": () => json(200, page([])),
       ...extra,
     };
   }

@@ -1,9 +1,13 @@
 import { useEffect, useRef } from "react";
 import { isValidId } from "./api/ids";
 import { useAuth } from "./auth/AuthContext";
+import { SideNav } from "./components/SideNav";
 import { Switch } from "./components/Switch";
 import { Window } from "./components/Window";
 import { AccountPage } from "./pages/AccountPage";
+import { DevicesPage } from "./pages/DevicesPage";
+import { StatsPage } from "./pages/StatsPage";
+import { SuggestionPage } from "./pages/SuggestionPage";
 import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -24,6 +28,9 @@ const TITLES: Record<string, string> = {
   "/juegos": "Buscar juegos",
   "/mi-registro": "Mi registro",
   "/historial": "Mi historial",
+  "/dispositivos": "Mis dispositivos",
+  "/estadisticas": "Mis estadísticas",
+  "/sugerencia": "¿Qué juego ahora?",
 };
 
 /** Id numérico de una ruta como "/juegos/12"; null si no es de ese tipo o el id no es válido. */
@@ -83,6 +90,15 @@ export function App() {
     case "/historial":
       page = <LogPage navigate={navigate} />;
       break;
+    case "/dispositivos":
+      page = <DevicesPage navigate={navigate} />;
+      break;
+    case "/estadisticas":
+      page = <StatsPage navigate={navigate} />;
+      break;
+    case "/sugerencia":
+      page = <SuggestionPage navigate={navigate} />;
+      break;
     default:
       page = (
         <Window title="Página no encontrada" titleId="notfound-title" level={1}>
@@ -110,31 +126,25 @@ export function App() {
         <a href="#/" className="logo">
           RETROGAMELOG
         </a>
-        <nav aria-label="Principal" className="nav">
-          <a href="#/juegos">Buscar juegos</a>
+        <div className="nav">
           {token ? (
-            <>
-              <a href="#/mi-registro">Mi registro</a>
-              <a href="#/historial">Mi historial</a>
-              <a href="#/cuenta">Mi cuenta</a>
-              <button type="button" className="btn" onClick={logOut}>
-                Cerrar sesión
-              </button>
-            </>
+            <button type="button" className="btn" onClick={logOut}>
+              Cerrar sesión
+            </button>
           ) : (
-            <>
-              <a href="#/entrar">Entrar</a>
-              <a href="#/registro">Registrarse</a>
-            </>
+            <a href="#/entrar">Entrar</a>
           )}
-        </nav>
+        </div>
         <Switch
           label="Modo oscuro"
           checked={theme === "dark"}
           onChange={toggleTheme}
         />
       </header>
-      <main className="page">{page}</main>
+      <div className="layout">
+        <SideNav path={path} signedIn={Boolean(token)} />
+        <main className="page">{page}</main>
+      </div>
     </div>
   );
 }

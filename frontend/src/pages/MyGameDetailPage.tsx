@@ -15,12 +15,14 @@ import {
 } from "../api/tracker";
 import { useProtected } from "../auth/useProtected";
 import { ConfirmAction } from "../components/ConfirmAction";
+import { ErrorBox } from "../components/ErrorBox";
 import { Field } from "../components/Field";
 import { GameArt } from "../components/GameArt";
+import { SetupsSection } from "../components/SetupsSection";
 import { Stars } from "../components/Stars";
 import { Window } from "../components/Window";
 import { useMounted } from "../hooks/useMounted";
-import { fieldMessages, generalMessage } from "../lib/errors";
+import { fieldMessages } from "../lib/errors";
 import {
   KINDS,
   KIND_LABELS,
@@ -34,17 +36,6 @@ import {
 interface Props {
   id: number;
   navigate: (to: string) => void;
-}
-
-function ErrorBox({ error, shown = [] }: { error: unknown; shown?: string[] }) {
-  if (!error) return null;
-  const message = generalMessage(error, ...shown);
-  if (!message) return null;
-  return (
-    <div role="alert" className="form-alert">
-      <p>{message}</p>
-    </div>
-  );
 }
 
 /** Detalle de un juego de mi registro: estado, calificación, nota, prioridad e historial. */
@@ -376,6 +367,19 @@ export function MyGameDetailPage({ id, navigate }: Props) {
           error={errors.logAdd}
           busy={busy("logAdd")}
           onAdd={(data) => logAction("logAdd", () => addLogEntry(token, detail.id, data))}
+        />
+      </Window>
+
+      <Window title="Cómo corrió" titleId="setups-title">
+        <SetupsSection
+          token={token}
+          userGameId={detail.id}
+          setups={detail.setups}
+          errors={errors}
+          busy={busy}
+          act={logAction}
+          clearError={(section) => setErrors((current) => ({ ...current, [section]: null }))}
+          unauthorized={unauthorized}
         />
       </Window>
 

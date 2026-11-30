@@ -1,5 +1,6 @@
 import { API_URL } from "./client";
 import { send } from "./auth";
+import type { Setup } from "./devices";
 import { idSegment } from "./ids";
 import {
   authHeaders,
@@ -40,7 +41,7 @@ export interface LogEntryItem extends LogEntry {
 export interface UserGameDetail extends UserGameItem {
   notes: string | null;
   log: LogEntry[];
-  setups: unknown[];
+  setups: Setup[];
 }
 
 export interface MyGamesQuery {

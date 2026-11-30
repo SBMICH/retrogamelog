@@ -161,13 +161,13 @@ describe("buscar juegos (#/juegos)", () => {
     expect(await screen.findByText(/solo filtran juegos con detalles ya descargados/)).toBeInTheDocument();
   });
 
-  it("la barra superior enlaza a Buscar juegos, y a Mi registro e historial solo con sesión", async () => {
+  it("la navegación lateral enlaza a Buscar, y a Mi registro y Diario solo con sesión", async () => {
     mockApi(baseRoutes({ "GET /api/v1/games": () => json(200, page([])) }));
     const { unmount } = open("#/juegos");
     const nav = screen.getByRole("navigation", { name: "Principal" });
-    expect(within(nav).getByRole("link", { name: "Buscar juegos" })).toHaveAttribute("href", "#/juegos");
+    expect(within(nav).getByRole("link", { name: "Buscar" })).toHaveAttribute("href", "#/juegos");
     expect(within(nav).queryByRole("link", { name: "Mi registro" })).toBeNull();
-    expect(within(nav).queryByRole("link", { name: "Mi historial" })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: "Diario" })).toBeNull();
     await screen.findByText(/No hay juegos/);
     unmount();
 
@@ -175,7 +175,7 @@ describe("buscar juegos (#/juegos)", () => {
     open("#/juegos");
     const nav2 = screen.getByRole("navigation", { name: "Principal" });
     expect(within(nav2).getByRole("link", { name: "Mi registro" })).toHaveAttribute("href", "#/mi-registro");
-    expect(within(nav2).getByRole("link", { name: "Mi historial" })).toHaveAttribute("href", "#/historial");
+    expect(within(nav2).getByRole("link", { name: "Diario" })).toHaveAttribute("href", "#/historial");
     await screen.findByText(/No hay juegos/);
   });
 });
