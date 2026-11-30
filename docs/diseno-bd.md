@@ -231,6 +231,8 @@ El historial: qué pasó con un juego y cuándo (H6, H9). `user_games` dice dón
 | note | text | Opcional |
 | created_at | timestamptz | Por defecto `now()` |
 
+Índice: `ix_log_entries_user_game_id` sobre `user_game_id` (migración 0004). PostgreSQL no indexa solo las claves foráneas, y las estadísticas por año y el detalle de un juego leen el historial por esa columna. También está declarado en el modelo, para que la autogeneración de Alembic no quiera borrarlo.
+
 Regla de negocio: al agregar un juego o cambiar su `status` en `user_games`, el backend crea la entrada de historial que indica esta tabla. La fecha (`entry_date`) es la que envía el usuario en `status_date`; si no la envía, es la de hoy.
 
 | Estado anterior | Estado nuevo | Entrada creada |
@@ -311,6 +313,20 @@ Intentos de inicio de sesión recientes. No se relaciona con `users`, porque tam
 | last_attempt_at | timestamptz | Por defecto `now()` |
 
 Regla de negocio: al quinto intento fallido se fija `locked_until` 15 minutos después. Un inicio correcto borra la fila.
+
+### login_ip_attempts
+Intentos de inicio de sesión (correctos o no) de cada IP en la ventana actual. Complementa a `login_attempts`: ese frena a quien prueba muchas contraseñas contra un correo; este, a quien prueba pocas contra muchos correos. No se relaciona con otras tablas.
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| ip | varchar(64) | Clave primaria. Sale de la dirección de la conexión (`request.client.host`); si no hay, la clave fija `desconocida` |
+| window_start | timestamptz | Cuándo empezó la ventana actual (hora de la base de datos) |
+| attempts | int | Intentos desde `window_start` |
+
+Regla de negocio: se permiten 20 intentos por IP cada 15 minutos (`MAX_LOGINS_PER_IP` e `IP_WINDOW_MINUTES`). Pasada la ventana, el siguiente intento reinicia el contador; los intentos de más no la alargan. Cada intento se anota antes de comprobar la contraseña, en una sola sentencia atómica con bloqueo de fila, y un inicio correcto no lo reinicia. La IP es un dato personal: la aplicación no la escribe en sus registros ni en las respuestas (el registro de accesos de Uvicorn sí la incluye: en producción se desactiva, ver `backend/README.md`).
+
+### Limpieza de las tablas de intentos
+No hay tareas programadas (el plan gratuito de Render no las tiene). Cada intento de inicio de sesión borra, como mucho, 100 filas caducadas de `login_attempts` (sin bloqueo vigente y con el último intento hace más de 15 minutos) y 100 de `login_ip_attempts` (ventana terminada), saltando las filas que otra petición esté usando. Una fila caducada nunca cambia el resultado de un intento: el siguiente empezaría de cero igualmente, así que borrarla o no da la misma respuesta.
 
 ### details_usage
 Cuántas descargas de detalles (`POST /games/{id}/details`) ha pedido cada usuario en la ventana actual. Pone el límite de peticiones que protege la cuota de RetroAchievements.

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import ValidationError
 from sqlalchemy import func, select
@@ -8,7 +8,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import AppAuthSettings, DbSession
-from app.core.login_limit import clear_login_attempts, reserve_login_attempt
+from app.core.login_limit import (
+    clear_login_attempts,
+    client_ip,
+    purge_expired_attempts,
+    reserve_ip_attempt,
+    reserve_login_attempt,
+)
 from app.core.security import (
     DUMMY_PASSWORD_HASH,
     create_access_token,
@@ -83,15 +89,28 @@ def authenticate(db: Session, email: str | None, password: str) -> User | None:
     response_model=Token,
     responses={
         401: {"description": "Email o contraseña incorrectos"},
-        429: {"description": "Demasiados intentos fallidos con ese correo"},
+        429: {"description": "Demasiados intentos fallidos con ese correo, o demasiados desde esa IP"},
     },
 )
 def login(
+    request: Request,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: DbSession,
     settings: AppAuthSettings,
 ) -> Token:
     """Formulario OAuth2: el campo `username` lleva el **email**."""
+    # Cada intento limpia un poco las tablas de intentos (no hay tareas programadas).
+    purge_expired_attempts(db)
+
+    # Primero la IP: si está bloqueada no se toca el contador del correo ni se mira la contraseña.
+    ip_retry_after = reserve_ip_attempt(db, client_ip(request))
+    if ip_retry_after is not None:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos de inicio de sesión. Vuelve a intentarlo más tarde.",
+            headers={"Retry-After": str(ip_retry_after)},
+        )
+
     email = normalize_login_email(form.username)
     # Se cuenta igual exista o no la cuenta, para que el bloqueo no la delate.
     if email is not None:

@@ -4,7 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import validation_error_handler
 from app.api.router import api_router
-from app.core.config import get_auth_settings, get_cors_origins
+from app.core.body_limit import BodyLimitMiddleware
+from app.core.config import MAX_BODY_BYTES, get_auth_settings, get_cors_origins
 
 
 def create_app() -> FastAPI:
@@ -18,6 +19,10 @@ def create_app() -> FastAPI:
     )
     app.state.auth_settings = auth_settings
     app.add_exception_handler(RequestValidationError, validation_error_handler)
+
+    # El límite del cuerpo se añade ANTES que CORS: el último middleware añadido queda por fuera,
+    # así el 413 pasa por CORS y lleva sus cabeceras.
+    app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 
     # La autenticación irá por token en la cabecera Authorization, no por cookies,
     # así que no se permiten credenciales entre orígenes.

@@ -22,7 +22,8 @@ API REST con FastAPI. Documentación interactiva generada automáticamente en `/
 | 401 Unauthorized | Falta el token o no es válido |
 | 404 Not Found | No existe, o pertenece a otro usuario (no se revela cuál de las dos) |
 | 409 Conflict | Duplicado (ej.: email ya registrado, juego ya en tu registro), o la descarga de detalles de ese juego ya está en curso en otra petición |
-| 429 Too Many Requests | Demasiados intentos de inicio de sesión fallidos con un correo, o demasiadas descargas de detalles de un usuario. Lleva `Retry-After` |
+| 413 Content Too Large | El cuerpo de la petición pasa de 64 KiB (`MAX_BODY_BYTES`), en cualquier ruta y método, tanto si lo anuncia `Content-Length` como si llega por partes. Cuerpo `{"detail": "La petición es demasiado grande."}`; la petición no llega a la ruta y la respuesta lleva las cabeceras CORS |
+| 429 Too Many Requests | Demasiados intentos de inicio de sesión fallidos con un correo, demasiados inicios de sesión desde una IP, o demasiadas descargas de detalles de un usuario. Lleva `Retry-After` |
 | 502 Bad Gateway | La API externa (RetroAchievements) falló o respondió algo inesperado |
 | 503 Service Unavailable | El servidor no tiene configurada la clave de la API externa |
 | 422 Unprocessable Entity | Datos con formato incorrecto (lo genera FastAPI automáticamente) |
@@ -38,7 +39,7 @@ API REST con FastAPI. Documentación interactiva generada automáticamente en `/
 | Método | Ruta | Auth | Descripción |
 |---|---|---|---|
 | POST | `/api/v1/auth/register` | No | Crea una cuenta. Cuerpo: `email`, `username` (nombre público), `password`. El email se guarda en minúsculas. La contraseña tiene de 8 a 128 caracteres, con letra y número, no es común ni contiene el username o el correo (422 si no cumple). 409 si el email o el username ya existen. Responde 201 con el usuario (sin contraseña) |
-| POST | `/api/v1/auth/login` | No | Inicia sesión con **email y contraseña**. Se envía como formulario (flujo OAuth2 password); el campo del formulario se llama `username` por el estándar, pero lleva el email. Devuelve `{ "access_token": "...", "token_type": "bearer" }`. Tras 5 fallos con un mismo correo responde 429 con `Retry-After` durante 15 minutos |
+| POST | `/api/v1/auth/login` | No | Inicia sesión con **email y contraseña**. Se envía como formulario (flujo OAuth2 password); el campo del formulario se llama `username` por el estándar, pero lleva el email. Devuelve `{ "access_token": "...", "token_type": "bearer" }`. Tras 5 fallos con un mismo correo responde 429 con `Retry-After` durante 15 minutos. Además, cada IP puede hacer como mucho 20 intentos de inicio de sesión (correctos o no) cada 15 minutos: el 21 y los siguientes responden 429 con `Retry-After` (los segundos que faltan hasta que termine la ventana), sin comprobar la contraseña ni contar para el límite del correo. La IP se comprueba primero, y un inicio correcto reinicia el contador del correo pero no el de la IP. La IP sale solo de la dirección de la conexión (la API no lee `X-Forwarded-For`) |
 | GET | `/api/v1/me` | Sí | Datos del usuario autenticado |
 
 ## Catálogo (H2, H3)

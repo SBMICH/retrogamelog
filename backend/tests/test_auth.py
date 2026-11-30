@@ -174,7 +174,9 @@ def test_el_email_que_mas_crece_en_minusculas_cabe_en_la_columna(client, db):
 
 
 def test_un_email_desmesurado_se_descarta_antes_de_analizarlo(client):
-    response = registrar(client, email="a" * 100_000 + "@example.com")
+    # 60_000 caracteres: muy por encima del máximo del email, pero por debajo del límite del cuerpo
+    # (64 KiB), que si no respondería 413 antes de llegar a esta validación.
+    response = registrar(client, email="a" * 60_000 + "@example.com")
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["type"] == "string_too_long"
