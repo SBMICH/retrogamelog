@@ -2,6 +2,7 @@ from app.models.catalog import DeviceModel, Emulator, Game, GameGenre, Genre, Pl
 from app.models.details_usage import DetailsUsage
 from app.models.enums import GameStatus, LogKind, Performance
 from app.models.login_attempt import LoginAttempt
+from app.models.login_ip_attempt import LoginIpAttempt
 from app.models.user_data import Device, LogEntry, PlaySetup, User, UserGame
 
 __all__ = [
@@ -16,6 +17,7 @@ __all__ = [
     "LogEntry",
     "LogKind",
     "LoginAttempt",
+    "LoginIpAttempt",
     "Performance",
     "PlaySetup",
     "Platform",

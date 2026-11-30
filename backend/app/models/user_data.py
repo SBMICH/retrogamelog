@@ -71,8 +71,9 @@ class LogEntry(Base):
     __tablename__ = "log_entries"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    # Con índice: las estadísticas y el detalle de un juego leen el historial por esta columna.
     user_game_id: Mapped[int] = mapped_column(
-        ForeignKey("user_games.id", ondelete="CASCADE")
+        ForeignKey("user_games.id", ondelete="CASCADE"), index=True
     )
     kind: Mapped[LogKind] = mapped_column(pg_enum(LogKind, "log_kind"))
     entry_date: Mapped[date] = mapped_column(Date)

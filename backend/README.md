@@ -56,7 +56,7 @@ La documentación interactiva queda en `http://127.0.0.1:8000/docs`.
 | Método | Ruta | Descripción |
 |---|---|---|
 | POST | `/api/v1/auth/register` | JSON con `email`, `username` y `password`. 201, 409 (duplicado) o 422 |
-| POST | `/api/v1/auth/login` | Formulario OAuth2; `username` lleva el email. 200 con `access_token`, o 401 |
+| POST | `/api/v1/auth/login` | Formulario OAuth2; `username` lleva el email. 200 con `access_token`, 401 o 429 |
 | GET | `/api/v1/me` | Datos propios. Requiere `Authorization: Bearer <token>` |
 
 Para probar en `/docs`: registra una cuenta, pulsa **Authorize**, escribe el email en `username` y la contraseña (deja `client_id` y `client_secret` vacíos) y llama a `GET /api/v1/me`.
@@ -66,6 +66,10 @@ Cómo funciona:
 - `username`: de 3 a 30 caracteres entre letras sin acentos, números, `_` y `-`. El email se guarda en minúsculas.
 - Contraseña (solo al registrarse): de 8 a 128 caracteres, con al menos una letra y un número, que no esté en la lista de contraseñas comunes (`app/core/common_passwords.txt`) y que no contenga el nombre de usuario ni la parte del correo anterior a la arroba.
 - Límite de intentos: tras 5 inicios de sesión fallidos con un mismo correo, ese correo queda bloqueado 15 minutos y la API responde 429 con la cabecera `Retry-After`, aunque la contraseña sea correcta. Se aplica igual a correos sin cuenta. Un inicio correcto reinicia el contador, y los fallos de hace más de 15 minutos no se acumulan. El estado vive en la tabla `login_attempts`.
+- Límite por IP: cada IP puede hacer como mucho 20 inicios de sesión (correctos o no) cada 15 minutos (`MAX_LOGINS_PER_IP` e `IP_WINDOW_MINUTES` en `app/core/config.py`). El 21 y los siguientes responden 429 con `Retry-After` (lo que falta hasta que termine la ventana), sin comprobar la contraseña ni contar para el límite del correo. Se comprueba antes que el del correo, se anota antes de mirar la contraseña (una sola sentencia con bloqueo de fila, como el del correo) y un inicio correcto no lo reinicia. El estado vive en la tabla `login_ip_attempts`, y la aplicación no escribe la IP en sus registros ni en respuestas. Ojo: el registro de accesos de Uvicorn (activo por defecto) sí incluye `IP:puerto` en cada petición. **Requisito del despliegue (ola B):** arrancar con `--no-access-log` (o un `--log-config` sin `client_addr`).
+- **De dónde sale la IP.** Solo de `request.client.host`; la API nunca lee `X-Forwarded-For` por su cuenta, porque cualquiera puede mandarla y evitaría el límite. Uvicorn (0.54) ya tiene `--proxy-headers` activo por defecto, pero solo hace caso a `X-Forwarded-For` si la conexión viene de una IP de `--forwarded-allow-ips` (o la variable `FORWARDED_ALLOW_IPS`), que por defecto es `127.0.0.1,::1`. Detrás de un proxy (Render), `client.host` es la IP del proxy y todos los usuarios compartirían un único límite, salvo que se indique la IP del proxy en `--forwarded-allow-ips` (no `*` si el servicio es accesible sin pasar por el proxy). Eso se configura en el despliegue (ola B). En local, una conexión desde `127.0.0.1` sí puede cambiar `client.host` con `X-Forwarded-For`; es solo un efecto de desarrollo.
+- Limpieza: no hay tareas programadas. Cada intento de inicio de sesión borra, como mucho, 100 filas caducadas de `login_attempts` y 100 de `login_ip_attempts`. Una fila caducada nunca cambia el resultado de un intento, así que borrarla o no da la misma respuesta.
+- Tamaño del cuerpo: una petición con más de 64 KiB (`MAX_BODY_BYTES`) responde 413 sin llegar a la ruta, con `Content-Length` o por partes, y con las cabeceras CORS (`app/core/body_limit.py`). Una nota de 5000 caracteres cabe de sobra, aun escrita con escapes unicode.
 - Las contraseñas se guardan solo como hash argon2id.
 - Los tokens son JWT firmados con HS256 (el algoritmo lo fija el servidor), con `sub` (ID del usuario) y `exp`.
 - Las respuestas 422 de toda la API indican `type`, `loc` y `msg`, pero no repiten lo que envió el cliente.
@@ -89,11 +93,9 @@ Solo funciona con `APP_ENV=development` y una base en `localhost`: comprueba la 
 
 ## Deuda conocida
 
-- El límite de intentos es por correo: alguien puede bloquear una cuenta ajena 15 minutos fallando a propósito, y puede probar pocas contraseñas contra muchos correos distintos. Antes de publicar hace falta limitar además por dirección IP.
-- La tabla `login_attempts` guarda una fila por cada correo probado y todavía no se limpia.
+- El límite de intentos por correo permite que alguien bloquee una cuenta ajena 15 minutos fallando a propósito. El límite por IP frena el probar pocas contraseñas contra muchos correos, pero solo es útil si la IP es la real (ver "De dónde sale la IP").
 - Un inicio correcto borra el contador aunque otro acabara de provocar el bloqueo en ese mismo instante.
 - El registro no tiene límite, y cada hash argon2 usa 64 MiB de memoria: muchas peticiones simultáneas pueden agotar un servidor pequeño.
-- No hay límite de tamaño del cuerpo de las peticiones.
 - El registro responde 409 si el email ya existe (lo pide el contrato), así que permite averiguar qué emails tienen cuenta.
 - No hay token de refresco, ni cierre de sesión que revoque tokens, ni recuperación de contraseña, ni verificación de correo.
 

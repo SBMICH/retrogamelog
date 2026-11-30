@@ -12,6 +12,14 @@ MAX_ACCESS_TOKEN_EXPIRE_MINUTES = 7 * 24 * 60
 # Tras estos fallos con un mismo correo, no se admiten más intentos durante el bloqueo.
 MAX_FAILED_LOGINS = 5
 LOGIN_LOCK_MINUTES = 15
+# Intentos de inicio de sesión (correctos o no) que puede hacer una misma IP por ventana.
+MAX_LOGINS_PER_IP = 20
+IP_WINDOW_MINUTES = 15
+# Filas caducadas que cada intento de inicio de sesión borra, como mucho, de cada tabla de intentos.
+LOGIN_CLEANUP_BATCH = 100
+# Tamaño máximo del cuerpo de una petición: 64 KiB. Una nota de 5000 caracteres cabe de sobra,
+# incluso escrita como pares de escapes unicode de caracteres de 4 bytes (12 bytes cada uno).
+MAX_BODY_BYTES = 64 * 1024
 # Descargas de detalles (POST /games/{id}/details) que un usuario puede provocar por ventana.
 MAX_DETAILS_REQUESTS = 20
 DETAILS_WINDOW_MINUTES = 60
