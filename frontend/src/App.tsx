@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isValidId } from "./api/ids";
 import { useAuth } from "./auth/AuthContext";
 import { Switch } from "./components/Switch";
 import { Window } from "./components/Window";
@@ -25,14 +26,12 @@ const TITLES: Record<string, string> = {
   "/historial": "Mi historial",
 };
 
-const MAX_ID = 2_147_483_647;
-
 /** Id numérico de una ruta como "/juegos/12"; null si no es de ese tipo o el id no es válido. */
 function idIn(path: string, prefix: string): number | null {
   const match = new RegExp(`^${prefix}/(\\d+)$`).exec(path);
   if (!match) return null;
   const id = Number(match[1]);
-  return id >= 1 && id <= MAX_ID ? id : null;
+  return isValidId(id) ? id : null;
 }
 
 function titleFor(path: string): string {

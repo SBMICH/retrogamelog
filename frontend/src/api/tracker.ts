@@ -1,5 +1,6 @@
 import { API_URL } from "./client";
 import { send } from "./auth";
+import { idSegment } from "./ids";
 import {
   authHeaders,
   withQuery,
@@ -106,7 +107,7 @@ export async function getMyGame(
   id: number,
   signal?: AbortSignal,
 ): Promise<UserGameDetail> {
-  const response = await send(`${API_URL}/api/v1/me/games/${id}`, {
+  const response = await send(`${API_URL}/api/v1/me/games/${idSegment(id)}`, {
     headers: authHeaders(token),
     signal,
   });
@@ -119,14 +120,14 @@ export async function updateMyGame(
   changes: UserGameChanges,
 ): Promise<UserGameDetail> {
   const response = await send(
-    `${API_URL}/api/v1/me/games/${id}`,
+    `${API_URL}/api/v1/me/games/${idSegment(id)}`,
     jsonRequest(token, "PATCH", changes),
   );
   return (await response.json()) as UserGameDetail;
 }
 
 export async function deleteMyGame(token: string, id: number): Promise<void> {
-  await send(`${API_URL}/api/v1/me/games/${id}`, {
+  await send(`${API_URL}/api/v1/me/games/${idSegment(id)}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });
@@ -156,7 +157,7 @@ export async function addLogEntry(
   data: { kind: LogKind; entry_date?: string; note?: string },
 ): Promise<LogEntryItem> {
   const response = await send(
-    `${API_URL}/api/v1/me/games/${userGameId}/log`,
+    `${API_URL}/api/v1/me/games/${idSegment(userGameId)}/log`,
     jsonRequest(token, "POST", data),
   );
   return (await response.json()) as LogEntryItem;
@@ -168,14 +169,14 @@ export async function updateLogEntry(
   changes: { entry_date?: string; note?: string | null },
 ): Promise<LogEntryItem> {
   const response = await send(
-    `${API_URL}/api/v1/me/log/${entryId}`,
+    `${API_URL}/api/v1/me/log/${idSegment(entryId)}`,
     jsonRequest(token, "PATCH", changes),
   );
   return (await response.json()) as LogEntryItem;
 }
 
 export async function deleteLogEntry(token: string, entryId: number): Promise<void> {
-  await send(`${API_URL}/api/v1/me/log/${entryId}`, {
+  await send(`${API_URL}/api/v1/me/log/${idSegment(entryId)}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });
