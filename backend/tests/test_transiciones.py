@@ -1,13 +1,13 @@
 """Tabla de transiciones de estado de docs/diseno-bd.md: las 17 filas, por la API y en el servicio."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
+from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
+from registro_fakes import agregado, agregar, cambiar, entradas
 
 from app.models import GameStatus, LogKind
 from app.services.user_games import transition_kind
-from registro_fakes import agregado, agregar, cambiar, entradas
-from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
 
 NUEVO = None
 
@@ -110,10 +110,10 @@ def test_api_el_mismo_estado_no_crea_entrada(client, juego, estado):
 
 def test_la_fecha_por_defecto_es_la_de_hoy_en_utc(client, juego):
     cabeceras = sesion(client)
-    hoy_antes = datetime.now(timezone.utc).date().isoformat()
+    hoy_antes = datetime.now(UTC).date().isoformat()
     registro = agregado(client, cabeceras, juego.id, "playing")
     cambio = cambiar(client, cabeceras, registro["id"], status="completed").json()
-    hoy_despues = datetime.now(timezone.utc).date().isoformat()
+    hoy_despues = datetime.now(UTC).date().isoformat()
 
     fechas = {e["entry_date"] for e in cambio["log"]}
     assert len(cambio["log"]) == 2

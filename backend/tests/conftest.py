@@ -6,15 +6,15 @@ os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://test:test@localhost:
 # siempre, para que los tests no dependan de lo que haya en el entorno de quien los ejecuta.
 os.environ["JWT_SECRET"] = "clave-solo-para-pruebas-no-usar-en-produccion"
 
-import pytest  # noqa: E402
-from alembic import command  # noqa: E402
-from alembic.config import Config  # noqa: E402
-from sqlalchemy import text  # noqa: E402
-from sqlalchemy.engine import make_url  # noqa: E402
-from sqlalchemy.orm import Session  # noqa: E402
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
 
-from app.db.base import Base  # noqa: E402
-from app.db.session import engine  # noqa: E402
+from app.db.base import Base
+from app.db.session import engine
 
 
 def es_base_de_pruebas(url: str) -> bool:

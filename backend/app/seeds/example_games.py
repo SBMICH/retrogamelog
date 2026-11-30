@@ -10,7 +10,7 @@ import os
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
@@ -73,7 +73,7 @@ def refusal_reason(environ: Mapping[str, str]) -> str | None:
         return f"Quita las variables {', '.join(VARIABLES_THAT_REDIRECT)} antes de continuar."
     try:
         url = make_url(environ.get("DATABASE_URL", ""))
-    except Exception:
+    except Exception:  # noqa: BLE001
         # El error original puede citar la URL, con su contraseña.
         return "DATABASE_URL falta o no es válida."
     if url.host not in LOCAL_HOSTS:
@@ -128,7 +128,7 @@ def load_example_games(session: Session) -> LoadResult:
             developer=developer,
             source=SOURCE,
             external_id=external_id,
-            details_fetched_at=datetime.now(timezone.utc) if has_details else None,
+            details_fetched_at=datetime.now(UTC) if has_details else None,
         )
         session.add(game)
         session.flush()

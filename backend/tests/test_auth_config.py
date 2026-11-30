@@ -54,6 +54,7 @@ def test_importar_la_aplicacion_sin_secreto_falla():
 
     resultado = subprocess.run(
         [sys.executable, "-c", "import app.main"],
+        check=False,
         cwd=BACKEND,
         env=entorno,
         capture_output=True,

@@ -5,7 +5,7 @@ import json
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urljoin
 
 import jwt
@@ -55,7 +55,7 @@ def con_token(token):
 
 
 def en_una_hora():
-    return datetime.now(timezone.utc) + timedelta(hours=1)
+    return datetime.now(UTC) + timedelta(hours=1)
 
 
 # --- Registro ---------------------------------------------------------------------------------
@@ -419,7 +419,7 @@ def test_el_hash_de_relleno_cuesta_lo_mismo_que_uno_real(client, db):
 
 def test_el_token_usa_hs256_identifica_al_usuario_y_caduca_a_la_hora(client):
     usuario_id = registrar(client).json()["id"]
-    antes = datetime.now(timezone.utc).timestamp()
+    antes = datetime.now(UTC).timestamp()
 
     token = iniciar_sesion(client).json()["access_token"]
 
@@ -434,7 +434,7 @@ def test_la_caducidad_configurada_se_aplica_al_token(client, monkeypatch):
     registrar(client)
     monkeypatch.setenv("ACCESS_TOKEN_EXPIRE_MINUTES", "5")
     otra = TestClient(create_app())
-    antes = datetime.now(timezone.utc).timestamp()
+    antes = datetime.now(UTC).timestamp()
 
     token = iniciar_sesion(otra).json()["access_token"]
 
@@ -541,7 +541,7 @@ def test_me_rechaza_un_token_sin_firma(client):
 
 def test_me_con_token_caducado(client):
     usuario_id = registrar(client).json()["id"]
-    hace_un_rato = datetime.now(timezone.utc) - timedelta(seconds=5)
+    hace_un_rato = datetime.now(UTC) - timedelta(seconds=5)
     token = jwt.encode({"sub": str(usuario_id), "exp": hace_un_rato}, SECRETO, algorithm="HS256")
 
     assert_no_autenticado(client.get(YO, headers=con_token(token)))

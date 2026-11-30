@@ -1,0 +1,15 @@
+# Configuracion de ruff. Se usan las reglas por defecto de ruff, sin ampliarlas.
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint.isort]
+# Existe la carpeta backend/alembic (migraciones): sin esto ruff la toma por un paquete
+# propio y ordena mal los imports de la libreria alembic.
+known-third-party = ["alembic"]
+
+[tool.ruff.lint.per-file-ignores]
+# Los tests importan sus fixtures de pytest (client, db_session...) desde modulos de apoyo
+# y las reciben como parametros: ruff lo ve como "redefinicion" (F811), pero es el patron
+# normal de los fixtures de pytest.
+"tests/**" = ["F811"]

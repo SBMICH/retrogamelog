@@ -1,9 +1,6 @@
 """Mis dispositivos: listar, agregar, corregir y borrar (H8)."""
 
 import pytest
-from sqlalchemy import func, select, text
-
-from app.models import Device, PlaySetup
 from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
 from devices_fakes import (
     DISPOSITIVOS,
@@ -13,6 +10,9 @@ from devices_fakes import (
     dispositivo,
 )
 from registro_fakes import agregado
+from sqlalchemy import func, select, text
+
+from app.models import Device, PlaySetup
 
 
 @pytest.fixture

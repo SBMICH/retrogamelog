@@ -3,7 +3,7 @@
 Las rutas de `app/api/routes/me_games.py` y `me_log.py` solo traducen HTTP; aquí vive la lógica.
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import psycopg.errors
 from sqlalchemy import select
@@ -47,7 +47,7 @@ def transition_kind(old: GameStatus | None, new: GameStatus) -> LogKind | None:
 
 
 def utc_today() -> date:
-    return datetime.now(timezone.utc).date()
+    return datetime.now(UTC).date()
 
 
 def latest_allowed_date() -> date:

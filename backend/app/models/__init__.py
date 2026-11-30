@@ -6,8 +6,8 @@ from app.models.login_ip_attempt import LoginIpAttempt
 from app.models.user_data import Device, LogEntry, PlaySetup, User, UserGame
 
 __all__ = [
-    "Device",
     "DetailsUsage",
+    "Device",
     "DeviceModel",
     "Emulator",
     "Game",
@@ -19,8 +19,8 @@ __all__ = [
     "LoginAttempt",
     "LoginIpAttempt",
     "Performance",
-    "PlaySetup",
     "Platform",
+    "PlaySetup",
     "User",
     "UserGame",
 ]

@@ -1,11 +1,6 @@
 """El catálogo no incluye hacks ni subconjuntos de logros."""
 
 import pytest
-from sqlalchemy import func, select
-
-from app.importers.catalog import is_excluded
-from app.importers.cli import main
-from app.models import Game
 from importer_fakes import (  # noqa: F401  (sin_red es una fixture autouse)
     FAKE_KEY,
     FakeApi,
@@ -14,6 +9,11 @@ from importer_fakes import (  # noqa: F401  (sin_red es una fixture autouse)
     game,
     sin_red,
 )
+from sqlalchemy import func, select
+
+from app.importers.catalog import is_excluded
+from app.importers.cli import main
+from app.models import Game
 
 SNES = 103
 

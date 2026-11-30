@@ -1,6 +1,15 @@
 from fastapi import APIRouter
 
-from app.api.routes import auth, catalog, games, me, me_devices, me_games, me_log, me_stats
+from app.api.routes import (
+    auth,
+    catalog,
+    games,
+    me,
+    me_devices,
+    me_games,
+    me_log,
+    me_stats,
+)
 
 # Todas las rutas de la API cuelgan de /api/v1 (ver docs/endpoints.md).
 api_router = APIRouter(prefix="/api/v1")

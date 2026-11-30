@@ -7,8 +7,28 @@ API de RetroGameLog (FastAPI + SQLAlchemy 2 + PostgreSQL). El diseño de la base
 ```powershell
 cd backend
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary :all: -r requirements-dev.txt
 ```
+
+Los archivos `requirements.txt` (la API) y `requirements-dev.txt` (API, tests y ruff) llevan la versión exacta y los hashes de cada paquete, y `--require-hashes` hace que pip rechace cualquier paquete que no coincida. Sirven igual en Windows y en Linux (el CI y Render). En producción se instala solo `requirements.txt`.
+
+### Regenerar los archivos con hashes
+
+Las dependencias directas, con su versión exacta, están en `requirements.in` y `requirements-dev.in`. Los `.txt` se generan con `pip-tools` (`pip-tools==7.7.0`, proyecto oficial de PyPA), que **no** forma parte de ningún `requirements*.txt` ni se instala en el CI ni en la API. `pip-compile` resuelve para el sistema donde se ejecuta, así que se ejecuta siempre en Linux, por ejemplo con Docker, desde `backend/`:
+
+```powershell
+docker run --rm -v "${PWD}:/work" -w /work python:3.12 sh -c "pip install -q pip-tools==7.7.0 && pip-compile --generate-hashes --strip-extras --quiet requirements.in && pip-compile --generate-hashes --strip-extras --quiet requirements-dev.in"
+```
+
+Para actualizar un paquete, cambia su versión en el `.in` y repite el comando. Tres paquetes están fijados a mano porque `pip-compile` descarta sus marcadores de sistema: `uvloop` (solo fuera de Windows, con su marcador) y `tzdata` (lo usa psycopg solo en Windows) en `requirements.in`, y `colorama` (lo usa pytest solo en Windows) en `requirements-dev.in`. En Linux `tzdata` y `colorama` son paquetes puros de Python que no hacen nada. Tras regenerar, comprueba la instalación con `--require-hashes` en un entorno limpio de Windows y en un contenedor `python:3.12`.
+
+### Linter (ruff)
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check .
+```
+
+Usa las reglas por defecto de ruff (configuradas en `pyproject.toml`). El CI lo ejecuta en un job aparte (`Backend CI`, "Linter del backend").
 
 ## Configuración
 

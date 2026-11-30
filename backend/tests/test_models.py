@@ -10,8 +10,8 @@ from app.models import (
     LogEntry,
     LogKind,
     Performance,
-    PlaySetup,
     Platform,
+    PlaySetup,
     User,
     UserGame,
 )

@@ -7,12 +7,12 @@ import time
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from importer_fakes import FAKE_KEY, sin_red  # noqa: F401  (sin_red es una fixture autouse)
 
 from app.api.routes.games import get_details_client_factory
 from app.main import app
 from app.models import Game, GameGenre, Genre, Platform
 from app.services.ra_game import GameDetailsClient
-from importer_fakes import FAKE_KEY, sin_red  # noqa: F401  (sin_red es una fixture autouse)
 
 _ids = itertools.count(1000)
 

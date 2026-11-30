@@ -1,11 +1,19 @@
 import logging
 import traceback
 from dataclasses import fields
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 
 import httpx
 import pytest
+from importer_fakes import (  # noqa: F401  (sin_red es una fixture autouse)
+    CONSOLES,
+    FAKE_KEY,
+    FakeApi,
+    FakeTime,
+    game,
+    sin_red,
+)
 
 from app.importers.client import (
     RemoteGame,
@@ -19,14 +27,6 @@ from app.importers.consoles import (
     select_consoles,
 )
 from app.importers.settings import get_importer_settings
-from importer_fakes import (  # noqa: F401  (sin_red es una fixture autouse)
-    CONSOLES,
-    FAKE_KEY,
-    FakeApi,
-    FakeTime,
-    game,
-    sin_red,
-)
 
 
 def make_client(api: FakeApi, time: FakeTime | None = None, key: str = FAKE_KEY):
@@ -218,9 +218,8 @@ def test_reintenta_los_errores_de_red(error):
 def test_los_reintentos_son_limitados(failure):
     api, time = FakeApi(), FakeTime()
     api.failures["consoles"] = [failure] * 20
-    with make_client(api, time) as client:
-        with pytest.raises(RetroAchievementsError, match="tras 4 intentos"):
-            client.get_consoles()
+    with make_client(api, time) as client, pytest.raises(RetroAchievementsError, match="tras 4 intentos"):
+        client.get_consoles()
 
     assert len(api.requests) == 4
     assert time.sleeps == [2.0, 4.0, 8.0]
@@ -231,9 +230,8 @@ def test_no_reintenta_los_errores_definitivos(status):
     api, time = FakeApi(), FakeTime()
     response = httpx.Response(status, headers={"Location": "https://example.com/"})
     api.failures["consoles"] = [response]
-    with make_client(api, time) as client:
-        with pytest.raises(RetroAchievementsError, match=str(status)):
-            client.get_consoles()
+    with make_client(api, time) as client, pytest.raises(RetroAchievementsError, match=str(status)):
+        client.get_consoles()
 
     assert len(api.requests) == 1
     assert time.sleeps == []
@@ -243,17 +241,15 @@ def test_no_reintenta_los_errores_definitivos(status):
 def test_un_rechazo_de_acceso_sugiere_revisar_la_clave(status):
     api = FakeApi()
     api.failures["consoles"] = [httpx.Response(status)]
-    with make_client(api) as client:
-        with pytest.raises(RetroAchievementsError, match="revisa la clave"):
-            client.get_consoles()
+    with make_client(api) as client, pytest.raises(RetroAchievementsError, match="revisa la clave"):
+        client.get_consoles()
 
 
 def test_no_reintenta_una_respuesta_que_no_es_json():
     api = FakeApi()
     api.failures["consoles"] = [httpx.Response(200, text="<html>mantenimiento</html>")]
-    with make_client(api) as client:
-        with pytest.raises(RetroAchievementsError, match="no es una lista JSON"):
-            client.get_consoles()
+    with make_client(api) as client, pytest.raises(RetroAchievementsError, match="no es una lista JSON"):
+        client.get_consoles()
     assert len(api.requests) == 1
 
 
@@ -267,7 +263,7 @@ def test_respeta_retry_after_en_segundos():
 
 def test_respeta_retry_after_con_fecha():
     api, time = FakeApi(), FakeTime()
-    when = datetime.now(timezone.utc) + timedelta(seconds=60)
+    when = datetime.now(UTC) + timedelta(seconds=60)
     header = format_datetime(when, usegmt=True)
     api.failures["consoles"] = [httpx.Response(503, headers={"Retry-After": header})]
     with make_client(api, time) as client:
@@ -288,9 +284,8 @@ def test_un_retry_after_corto_o_ilegible_no_reduce_la_espera(header):
 def test_si_la_api_pide_esperar_demasiado_se_abandona():
     api, time = FakeApi(), FakeTime()
     api.failures["consoles"] = [httpx.Response(429, headers={"Retry-After": "3600"})]
-    with make_client(api, time) as client:
-        with pytest.raises(RetroAchievementsError, match="3600 segundos"):
-            client.get_consoles()
+    with make_client(api, time) as client, pytest.raises(RetroAchievementsError, match="3600 segundos"):
+        client.get_consoles()
     assert len(api.requests) == 1
     assert time.sleeps == []
 
@@ -319,9 +314,8 @@ def test_la_clave_no_aparece_en_errores_ni_registros(caplog, failure):
     caplog.set_level(logging.DEBUG)
     api = FakeApi()
     api.failures["consoles"] = [failure] * 4
-    with make_client(api) as client:
-        with pytest.raises(RetroAchievementsError) as caught:
-            client.get_consoles()
+    with make_client(api) as client, pytest.raises(RetroAchievementsError) as caught:
+        client.get_consoles()
 
     error = caught.value
     # Sin excepción encadenada: la original de httpx lleva la URL.

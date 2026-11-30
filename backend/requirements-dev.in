@@ -1,0 +1,12 @@
+# Dependencias de desarrollo y tests, con versiones exactas. Incluye las de la API.
+# Regenera requirements-dev.txt (con hashes) como se explica en README.md.
+-r requirements.in
+pytest==9.2.0
+# pytest lo usa solo en Windows, pero pip-compile (que corre en Linux) lo omitiria. Sin
+# marcador es un paquete puro de Python que en Linux no hace nada.
+colorama==0.4.6
+ruff==0.17.6
+# Cliente HTTP que usa starlette.testclient (el TestClient de FastAPI). Starlette avisa de
+# que usarlo con httpx esta obsoleto; httpx2 es la continuacion de httpx que publica
+# Pydantic. Solo para los tests: la API sigue usando httpx.
+httpx2==2.17.0

@@ -4,10 +4,21 @@ import logging
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
+from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
 from fastapi.testclient import TestClient
+from registro_fakes import (
+    REGISTRO_JUEGOS,
+    a_la_vez,
+    agregado,
+    agregar,
+    borrar_tras_el_commit,  # noqa: F401  (fixture)
+    cambiar,
+    detalle,
+    entradas,
+)
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -22,17 +33,6 @@ from app.models import (
     UserGame,
 )
 from app.services import user_games as servicio
-from catalog_fakes import client, crear_consola, crear_juego, sesion, sin_red  # noqa: F401
-from registro_fakes import (
-    REGISTRO_JUEGOS,
-    a_la_vez,
-    agregado,
-    agregar,
-    borrar_tras_el_commit,  # noqa: F401  (fixture)
-    cambiar,
-    detalle,
-    entradas,
-)
 
 HOY = date(2026, 6, 15)
 
@@ -251,7 +251,7 @@ def test_sin_fecha_se_usa_la_de_hoy_del_servidor(client, juego, hoy_fijo):
 
 def test_el_limite_sigue_al_reloj_real(client, juego):
     cabeceras = sesion(client)
-    hoy = datetime.now(timezone.utc).date()
+    hoy = datetime.now(UTC).date()
     registro = agregado(client, cabeceras, juego.id, "backlog")
 
     ok = cambiar(client, cabeceras, registro["id"], status="playing",
@@ -294,7 +294,7 @@ def titulos(client, cabeceras, **params):
 
 
 def test_listado_con_paginacion_y_forma(client, cinco):
-    cabeceras, registros, _ = cinco
+    cabeceras, _, _ = cinco
 
     cuerpo = client.get(REGISTRO_JUEGOS, params={"size": 2, "page": 2}, headers=cabeceras).json()
 
@@ -509,7 +509,7 @@ def test_cambiar_estado_y_otros_campos_a_la_vez(client, juego):
                      rating=10, notes="Terminado").json()
 
     assert (cuerpo["status"], cuerpo["rating"], cuerpo["notes"]) == ("completed", 10, "Terminado")
-    assert [(e["kind"], e["entry_date"]) for e in cuerpo["log"]][0] == ("completed", "2022-02-02")
+    assert next((e["kind"], e["entry_date"]) for e in cuerpo["log"]) == ("completed", "2022-02-02")
 
 
 @pytest.mark.parametrize(

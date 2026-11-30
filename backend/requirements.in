@@ -1,0 +1,20 @@
+# Dependencias directas de la API, con versiones exactas.
+# Regenera requirements.txt (con hashes) como se explica en README.md.
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+python-multipart==0.0.34
+email-validator==2.4.0
+httpx==0.28.1
+# pip-compile resuelve para el sistema donde corre (Linux) y descarta los marcadores de
+# sistema de las dependencias de uvicorn[standard] y psycopg. Se fijan aqui a mano para que
+# el archivo con hashes sirva tanto en Linux (CI y Render) como en Windows:
+# - uvloop no existe para Windows: solo se instala fuera de el.
+# - tzdata (psycopg) solo se necesita en Windows, pero pip-compile lo omitiria en Linux.
+#   Sin marcador es un paquete puro de Python que en Linux no hace nada.
+uvloop==0.23.0 ; sys_platform != "win32"
+tzdata==2026.6

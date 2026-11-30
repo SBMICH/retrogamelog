@@ -55,7 +55,7 @@ jobs:
       - name: Instalar la API
         working-directory: backend
         run: |
-          python -m pip install --only-binary :all: -r requirements.txt
+          python -m pip install --require-hashes --only-binary :all: -r requirements.txt
 
       - name: Instalar Postman CLI
         # Version fija. --ignore-scripts: su script de instalacion no hace falta.

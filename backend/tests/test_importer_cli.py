@@ -4,17 +4,11 @@ import logging
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 import pytest
-from sqlalchemy import create_engine, func, select, text
-from sqlalchemy.orm import sessionmaker
-
-from app.db.session import engine
-from app.importers.cli import main
-from app.models import Game, GameStatus, Platform, User, UserGame
 from importer_fakes import (  # noqa: F401  (sin_red es una fixture autouse)
     CONSOLES,
     FAKE_KEY,
@@ -24,6 +18,12 @@ from importer_fakes import (  # noqa: F401  (sin_red es una fixture autouse)
     game,
     sin_red,
 )
+from sqlalchemy import create_engine, func, select, text
+from sqlalchemy.orm import sessionmaker
+
+from app.db.session import engine
+from app.importers.cli import main
+from app.models import Game, GameStatus, Platform, User, UserGame
 
 BACKEND = Path(__file__).resolve().parent.parent
 ICON = "https://media.retroachievements.org/Images/{:06d}.png"
@@ -134,7 +134,7 @@ def test_actualiza_lo_que_cambio_sin_borrar_datos(db, capsys):
     capsys.readouterr()
 
     # Datos que no vienen de la lista de juegos: añadidos a mano o al pedir los detalles.
-    fetched = datetime(2026, 1, 2, tzinfo=timezone.utc)
+    fetched = datetime(2026, 1, 2, tzinfo=UTC)
     platform = find_platform(db, 103)
     platform.short_name = "SNES"
     platform.manufacturer = "Nintendo"
@@ -441,6 +441,7 @@ def run_module(*args: str, **env: str) -> subprocess.CompletedProcess:
     environment.update(HTTPS_PROXY="http://127.0.0.1:9", NO_PROXY="")
     return subprocess.run(
         [sys.executable, "-m", "app.importers", *args],
+        check=False,
         cwd=BACKEND,
         env=environment,
         capture_output=True,

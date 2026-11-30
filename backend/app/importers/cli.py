@@ -17,7 +17,11 @@ from sqlalchemy.orm import Session
 
 from app.importers.catalog import CREATE, KEEP, UPDATE, ConsoleSummary, import_console
 from app.importers.client import RetroAchievementsClient, RetroAchievementsError
-from app.importers.consoles import DEFAULT_CONSOLES, ConsoleSelectionError, select_consoles
+from app.importers.consoles import (
+    DEFAULT_CONSOLES,
+    ConsoleSelectionError,
+    select_consoles,
+)
 from app.importers.settings import get_importer_settings
 from app.models import Game, Platform
 
@@ -73,7 +77,7 @@ def main(
     if session_factory is None:
         try:
             from app.db.session import SessionLocal
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             # El mensaje del error puede citar partes de la URL, como la contraseña: solo el tipo.
             return _fail(
                 "No se pudo configurar la base de datos: revisa DATABASE_URL "
