@@ -1,5 +1,6 @@
 import { API_URL } from "./client";
 import { send } from "./auth";
+import { idSegment } from "./ids";
 
 export interface Page<T> {
   items: T[];
@@ -112,13 +113,13 @@ export function listGenres(signal?: AbortSignal): Promise<Genre[]> {
 }
 
 export async function getGame(id: number, signal?: AbortSignal): Promise<Game> {
-  const response = await send(`${API_URL}/api/v1/games/${id}`, { signal });
+  const response = await send(`${API_URL}/api/v1/games/${idSegment(id)}`, { signal });
   return (await response.json()) as Game;
 }
 
 /** Pide a la API que descargue los detalles del juego (POST con sesión). */
 export async function fetchGameDetails(token: string, id: number): Promise<Game> {
-  const response = await send(`${API_URL}/api/v1/games/${id}/details`, {
+  const response = await send(`${API_URL}/api/v1/games/${idSegment(id)}/details`, {
     method: "POST",
     headers: authHeaders(token),
   });
