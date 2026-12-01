@@ -10,7 +10,7 @@ RetroGameLog no descarga, aloja ni enlaza ROMs.
 
 ## Estado
 
-En desarrollo. Etapa actual: definición y diseño (versión 0.1).
+Versión 0.1 publicada: cuenta, catálogo de juegos, registro personal, dispositivos y estadísticas, con una demo en línea. Siguiente: versión 0.2 (comunidad).
 
 ## Hoja de ruta
 
@@ -73,13 +73,17 @@ Los tests usan una base de datos desechable y borran sus tablas: no los apuntes 
 
 ## Demo
 
-Demo de la v0.1: _(la URL se añade al desplegarla)_. Cómo se despliega en Render, cómo importar el catálogo y qué comprobar está en [docs/despliegue.md](docs/despliegue.md).
+Demo de la v0.1: https://retrogamelog-web.onrender.com
+
+Está en el plan gratuito de Render: el servidor se duerme tras 15 minutos sin visitas y tarda alrededor de un minuto en despertar, así que la primera visita puede mostrar "API no disponible" un momento (recarga). La ficha de un juego trae solo título, consola e icono hasta que alguien con sesión la abre por primera vez; entonces se descargan su carátula, año, desarrollador y género.
+
+Cómo se despliega en Render, cómo importar el catálogo y qué comprobar está en [docs/despliegue.md](docs/despliegue.md).
 
 El catálogo de juegos (títulos, consolas e iconos) viene de [RetroAchievements](https://retroachievements.org). Las carátulas e iconos pertenecen a sus dueños: se enlazan desde su servidor, nunca se copian, y solo sirven para identificar cada juego.
 
-## Stack previsto
+## Stack
 
-- Backend: FastAPI, PostgreSQL, autenticación con JWT
-- Frontend: React
+- Backend: FastAPI, SQLAlchemy, Alembic, PostgreSQL, autenticación con JWT
+- Frontend: React, Vite y TypeScript
 - Infraestructura: Docker Compose, GitHub Actions, SonarCloud
 - Despliegue: Render (ver [docs/despliegue.md](docs/despliegue.md))
