@@ -596,16 +596,23 @@ describe("privacidad de las notas", () => {
     const SECRET = "mi-nota-muy-privada";
     signIn();
     const spies = silenceConsole();
-    mockApi({
+    // Dispositivos y emuladores simulados: sin ellos, la sección de configuraciones muestra su propio
+    // aviso de error y, según el orden en que lleguen las respuestas, hay uno o dos avisos en pantalla.
+    const api = mockApi({
       "GET /api/v1/me/games/7": () => json(200, userGameDetail(7, { notes: SECRET })),
       "PATCH /api/v1/me/games/7": () => json(500, { detail: "fallo" }),
+      "GET /api/v1/me/devices": () => json(200, page([])),
+      "GET /api/v1/emulators": () => json(200, page([])),
     });
     open("#/mi-registro/7");
     const box = await screen.findByLabelText("Tu nota (solo la ves tú)");
     expect(box).toHaveValue(SECRET);
-    // Un fallo al guardar tampoco la deja en consola.
+    // Un fallo al guardar tampoco la deja en consola. Se espera el aviso del formulario de la nota.
     fireEvent.click(screen.getByRole("button", { name: "Guardar nota" }));
-    await screen.findByRole("alert");
+    const notesForm = box.closest("form");
+    expect(notesForm).not.toBeNull();
+    await within(notesForm as HTMLFormElement).findByRole("alert");
+    expect(api.unhandled).toEqual([]);
 
     expect(window.location.href).not.toContain(SECRET);
     expect(JSON.stringify({ ...window.sessionStorage })).not.toContain(SECRET);
