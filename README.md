@@ -8,6 +8,16 @@ A futuro, la meta es construir una comunidad donde los jugadores compartan rese�
 
 RetroGameLog no descarga, aloja ni enlaza ROMs.
 
+**Demo en vivo: [retrogamelog-web.onrender.com](https://retrogamelog-web.onrender.com)** · puede tardar alrededor de un minuto en despertar si nadie la usó recientemente.
+
+![Búsqueda de juegos](docs/img/busqueda.png)
+
+| Ficha de un juego | Celular |
+|---|---|
+| ![Ficha de un juego](docs/img/ficha.png) | ![Búsqueda en el celular](docs/img/movil.png) |
+
+En las capturas no aparecen carátulas ni iconos: pertenecen a sus dueños y el repositorio no los copia. En la demo se muestran enlazados desde RetroAchievements.
+
 ## Estado
 
 Versión 0.1 publicada: cuenta, catálogo de juegos, registro personal, dispositivos y estadísticas, con una demo en línea. Siguiente: versión 0.2 (comunidad).
