@@ -1,0 +1,70 @@
+# Blueprint de Render para la demo de RetroGameLog (plan gratuito). Ver docs/despliegue.md.
+# Ningún secreto va aquí: JWT_SECRET lo genera Render y el resto se pide con `sync: false`.
+
+databases:
+  - name: retrogamelog-db
+    plan: free
+    # La misma versión que el CI.
+    postgresMajorVersion: "16"
+    # Sin `ipAllowList` a propósito: una base nueva admite todas las IP (hace falta para importar
+    # el catálogo desde el PC) y las sincronizaciones conservan lo que el dueño configure en el panel.
+
+services:
+  - type: web
+    name: retrogamelog-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: "pip install --require-hashes --only-binary :all: -r requirements.txt"
+    # Migraciones, catálogos de dispositivos y emuladores, y Uvicorn. Ver backend/start.sh.
+    startCommand: sh start.sh
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
+      - key: DATABASE_URL
+        fromDatabase:
+          name: retrogamelog-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Origen del sitio estático, por ejemplo https://retrogamelog-web.onrender.com
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RETROACHIEVEMENTS_API_KEY
+        sync: false
+      # Render pone "*" por defecto en servicios Python, y con "*" Uvicorn se fía del
+      # X-Forwarded-For que manda el cliente. Este valor debe ser igual al de backend/start.sh.
+      - key: FORWARDED_ALLOW_IPS
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+
+  - type: web
+    name: retrogamelog-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --ignore-scripts && npm run build
+    staticPublishPath: dist
+    buildFilter:
+      paths:
+        - frontend/**
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      # URL pública de la API, por ejemplo https://retrogamelog-api.onrender.com
+      - key: VITE_API_URL
+        sync: false
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer

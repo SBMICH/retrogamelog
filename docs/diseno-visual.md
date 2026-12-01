@@ -72,6 +72,7 @@ Reglas de color:
 - **Diario:** hoja rayada con margen; la fecha en el margen y las notas personales en Patrick Hand.
 - **Calendario del mes:** días anotados en `--hi` y hoy en `--mark`.
 - **Interruptores:** píldora con un círculo que se desliza; encendido en `--mark`. No se usan casillas del navegador sin estilo.
+- **Pie:** al final de toda pantalla, con filete superior de 2 px en `--rule`, letra IBM Plex Mono pequeña y texto en `--ink2` (enlaces en `--ink`), con la fuente de los datos y el enlace para pedir la retirada de una imagen.
 
 ### Calificación
 

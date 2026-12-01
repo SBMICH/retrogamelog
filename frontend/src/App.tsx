@@ -19,6 +19,10 @@ import { SearchPage } from "./pages/SearchPage";
 import { useRoute } from "./router/useRoute";
 import { useTheme } from "./theme/useTheme";
 
+// Pie del sitio: la fuente de los datos y la vía para pedir que se retire una imagen.
+const RETROACHIEVEMENTS_URL = "https://retroachievements.org";
+const TAKEDOWN_URL = "https://github.com/SBMICH/retrogamelog/issues";
+
 const NOT_FOUND_TITLE = "Página no encontrada";
 const TITLES: Record<string, string> = {
   "/": "Bienvenido",
@@ -145,6 +149,24 @@ export function App() {
         <SideNav path={path} signedIn={Boolean(token)} />
         <main className="page">{page}</main>
       </div>
+      <footer className="site-footer">
+        <p>
+          Datos e imágenes de juegos:{" "}
+          <a href={RETROACHIEVEMENTS_URL} rel="noopener noreferrer">
+            RetroAchievements
+          </a>
+          .
+        </p>
+        <p>
+          Las carátulas e iconos pertenecen a sus dueños y se muestran solo para identificar cada
+          juego.
+        </p>
+        <p>
+          <a href={TAKEDOWN_URL} rel="noopener noreferrer">
+            Pedir la retirada de una imagen
+          </a>
+        </p>
+      </footer>
     </div>
   );
 }

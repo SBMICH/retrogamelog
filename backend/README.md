@@ -36,11 +36,13 @@ Todo se lee de variables de entorno:
 
 | Variable | Obligatoria | Ejemplo |
 |---|---|---|
-| `DATABASE_URL` | Sí | `postgresql+psycopg://usuario:clave@localhost:5432/retrogamelog` |
+| `DATABASE_URL` | Sí | `postgresql+psycopg://usuario:clave@localhost:5432/retrogamelog` (ver abajo) |
 | `JWT_SECRET` | Sí, para la API | cadena aleatoria de 32 caracteres o más (ver abajo) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | No | `60` (por defecto) |
 | `CORS_ORIGINS` | No | `https://retrogamelog.example,https://www.retrogamelog.example` |
 | `RETROACHIEVEMENTS_API_KEY` | Solo para importar el catálogo | (tu clave de la API web; es un secreto) |
+
+`DATABASE_URL` admite también `postgresql://` y `postgres://`, que son los esquemas con los que Render (y otros proveedores) entregan la URL. SQLAlchemy los asociaría a psycopg2, que no está instalado, así que `get_settings()` (`app/core/config.py`) los cambia por `postgresql+psycopg://` y deja intacto el resto de la URL, incluidos parámetros como `?sslmode=require`. Alembic, la sesión de la API y el importador leen la URL con `get_settings()`, así que los tres lo aprovechan. La URL no se imprime en ningún mensaje de error ni en el `repr` de la configuración.
 
 `CORS_ORIGINS` es la lista (separada por comas) de orígenes del frontend a los que el navegador deja llamar a la API. Si no se define, se usan los de desarrollo local (`http://localhost:5173` y `http://127.0.0.1:5173`). No se admite `*`, y cada origen debe empezar por `http://` o `https://`. En producción hay que definirla con la URL real del frontend.
 
@@ -71,6 +73,16 @@ Con este método el secreto dura lo que la ventana de PowerShell: al abrir otra 
 
 La documentación interactiva queda en `http://127.0.0.1:8000/docs`.
 
+## Arranque en producción (Render)
+
+Render ejecuta `sh start.sh` desde `backend/` (`startCommand` de `render.yaml`) tras instalar con `pip install --require-hashes --only-binary :all: -r requirements.txt`. El plan gratuito no tiene `preDeployCommand` ni Shell, así que el script hace todo, con `set -eu` (si un paso falla, la API no arranca):
+
+1. `python -m alembic upgrade head`: migraciones.
+2. `python -m app.seeds`: catálogos de dispositivos y emuladores. No carga juegos de ejemplo ni el usuario de desarrollo, ni llama a RetroAchievements: el catálogo real se importa a mano (ver "Importar el catálogo").
+3. `exec python -m uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-10000}" --no-access-log --proxy-headers --forwarded-allow-ips "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"`.
+
+Los pasos 1 y 2 se pueden repetir sin riesgo: cada arranque los vuelve a ejecutar. Variables necesarias: `DATABASE_URL`, `JWT_SECRET` y `CORS_ORIGINS`; opcional `RETROACHIEVEMENTS_API_KEY`. Mediciones con 512 MB y 0,1 CPU: la API tarda unos 28 s en responder `/health` desde el arranque del contenedor (migraciones y catálogos incluidos, con la base ya creada). Más en `../docs/despliegue.md`.
+
 ## Autenticación
 
 | Método | Ruta | Descripción |
@@ -87,7 +99,7 @@ Cómo funciona:
 - Contraseña (solo al registrarse): de 8 a 128 caracteres, con al menos una letra y un número, que no esté en la lista de contraseñas comunes (`app/core/common_passwords.txt`) y que no contenga el nombre de usuario ni la parte del correo anterior a la arroba.
 - Límite de intentos: tras 5 inicios de sesión fallidos con un mismo correo, ese correo queda bloqueado 15 minutos y la API responde 429 con la cabecera `Retry-After`, aunque la contraseña sea correcta. Se aplica igual a correos sin cuenta. Un inicio correcto reinicia el contador, y los fallos de hace más de 15 minutos no se acumulan. El estado vive en la tabla `login_attempts`.
 - Límite por IP: cada IP puede hacer como mucho 20 inicios de sesión (correctos o no) cada 15 minutos (`MAX_LOGINS_PER_IP` e `IP_WINDOW_MINUTES` en `app/core/config.py`). El 21 y los siguientes responden 429 con `Retry-After` (lo que falta hasta que termine la ventana), sin comprobar la contraseña ni contar para el límite del correo. Se comprueba antes que el del correo, se anota antes de mirar la contraseña (una sola sentencia con bloqueo de fila, como el del correo) y un inicio correcto no lo reinicia. El estado vive en la tabla `login_ip_attempts`, y la aplicación no escribe la IP en sus registros ni en respuestas. Ojo: el registro de accesos de Uvicorn (activo por defecto) sí incluye `IP:puerto` en cada petición. **Requisito del despliegue (ola B):** arrancar con `--no-access-log` (o un `--log-config` sin `client_addr`).
-- **De dónde sale la IP.** Solo de `request.client.host`; la API nunca lee `X-Forwarded-For` por su cuenta, porque cualquiera puede mandarla y evitaría el límite. Uvicorn (0.54) ya tiene `--proxy-headers` activo por defecto, pero solo hace caso a `X-Forwarded-For` si la conexión viene de una IP de `--forwarded-allow-ips` (o la variable `FORWARDED_ALLOW_IPS`), que por defecto es `127.0.0.1,::1`. Detrás de un proxy (Render), `client.host` es la IP del proxy y todos los usuarios compartirían un único límite, salvo que se indique la IP del proxy en `--forwarded-allow-ips` (no `*` si el servicio es accesible sin pasar por el proxy). Eso se configura en el despliegue (ola B). En local, una conexión desde `127.0.0.1` sí puede cambiar `client.host` con `X-Forwarded-For`; es solo un efecto de desarrollo.
+- **De dónde sale la IP.** Solo de `request.client.host`; la API nunca lee `X-Forwarded-For` por su cuenta, porque cualquiera puede mandarla y evitaría el límite. Uvicorn (0.54) ya tiene `--proxy-headers` activo por defecto, pero solo hace caso a `X-Forwarded-For` si la conexión viene de una IP de `--forwarded-allow-ips` (o la variable `FORWARDED_ALLOW_IPS`), que por defecto es `127.0.0.1,::1`. Detrás de un proxy (Render), `client.host` es la IP del proxy y todos los usuarios compartirían un único límite, salvo que se indique la IP del proxy en `--forwarded-allow-ips`. **Valor en producción:** `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` (las redes privadas por las que llega el proxy), en `start.sh` y en la variable `FORWARDED_ALLOW_IPS` de `render.yaml`; nunca `*`. Se comprobó en el código de Uvicorn 0.54 (`uvicorn/middleware/proxy_headers.py`): admite rangos CIDR, y con una lista de redes recorre `X-Forwarded-For` de derecha a izquierda y devuelve la primera IP que no es de confianza, es decir, la que añadió el proxy. Con `*` devolvería la de más a la izquierda, que escribe el cliente, y Render pone `FORWARDED_ALLOW_IPS=*` por defecto en los servicios Python, por eso se fija explícitamente. `tests/test_despliegue.py` lo prueba con el `ProxyHeadersMiddleware` real. **No se ha podido confirmar cómo trata Render la cabecera** (si añade la IP del cliente al final o la sobrescribe, ni desde qué IP conecta su proxy): el dueño lo comprueba en la demo con la lista de `docs/despliegue.md` (21 inicios de sesión con un `X-Forwarded-For` distinto cada vez deben dar 429 en el 21). En local, una conexión desde `127.0.0.1` sí puede cambiar `client.host` con `X-Forwarded-For`; es solo un efecto de desarrollo.
 - Limpieza: no hay tareas programadas. Cada intento de inicio de sesión borra, como mucho, 100 filas caducadas de `login_attempts` y 100 de `login_ip_attempts`. Una fila caducada nunca cambia el resultado de un intento, así que borrarla o no da la misma respuesta.
 - Tamaño del cuerpo: una petición con más de 64 KiB (`MAX_BODY_BYTES`) responde 413 sin llegar a la ruta, con `Content-Length` o por partes, y con las cabeceras CORS (`app/core/body_limit.py`). Una nota de 5000 caracteres cabe de sobra, aun escrita con escapes unicode.
 - Las contraseñas se guardan solo como hash argon2id.
@@ -115,7 +127,8 @@ Solo funciona con `APP_ENV=development` y una base en `localhost`: comprueba la 
 
 - El límite de intentos por correo permite que alguien bloquee una cuenta ajena 15 minutos fallando a propósito. El límite por IP frena el probar pocas contraseñas contra muchos correos, pero solo es útil si la IP es la real (ver "De dónde sale la IP").
 - Un inicio correcto borra el contador aunque otro acabara de provocar el bloqueo en ese mismo instante.
-- El registro no tiene límite, y cada hash argon2 usa 64 MiB de memoria: muchas peticiones simultáneas pueden agotar un servidor pequeño.
+- El registro no tiene límite por IP. Cada hash argon2 usa 64 MiB, y FastAPI ejecuta las rutas síncronas en hasta 40 hilos, así que sin freno unas 8 peticiones simultáneas agotarían los 512 MB de Render gratis. Medido en un contenedor con `--memory=512m --cpus=0.1` y la orden de arranque de producción: sin freno, 5 peticiones simultáneas a `/auth/register` llevaron el pico a 392 MiB y con 20 el proceso fue terminado por falta de memoria (OOM). Por eso `app/core/security.py` limita a 2 los hashes simultáneos (`MAX_CONCURRENT_HASHES` en `app/core/config.py`; los demás esperan su turno y los parámetros de argon2 no cambian). Con el límite, el pico fue de unos 200 MiB con 5 y con 20 peticiones simultáneas, tanto a `/auth/register` como a `/auth/login` (reposo: unos 70 MiB). A cambio, con 0,1 CPU cada hash tarda unos 1,8 s, así que 20 peticiones simultáneas tardan hasta unos 40 s en terminar: la memoria aguanta, la latencia no es buena. Un hilo que espera turno mantiene abierta su sesión de base de datos; con una avalancha mayor que las 20 peticiones medidas podría agotar el grupo de conexiones (15 por defecto) y dar errores 500 (no medido).
+- Hashes y `/health`: `/health` es `async` (corre en el bucle de eventos), así que responde aunque los 40 hilos estén esperando turno para un hash. Queda sin hacer (b) responder 503 si la espera por un turno es larga y (c) soltar la conexión de base de datos antes de verificar la contraseña. Mientras tanto, cada hilo que espera turno conserva su conexión: con unas 15 peticiones de login o registro esperando a la vez se agota el grupo de conexiones (15) y las siguientes peticiones a la base esperan hasta 30 s y acaban en 500. No medido.
 - El registro responde 409 si el email ya existe (lo pide el contrato), así que permite averiguar qué emails tienen cuenta.
 - No hay token de refresco, ni cierre de sesión que revoque tokens, ni recuperación de contraseña, ni verificación de correo.
 
@@ -181,7 +194,7 @@ Remove-Item Env:RETROACHIEVEMENTS_API_KEY
 - **Códigos de salida:** `0` correcto, `1` falló la API o la base, `2` configuración o argumentos incorrectos.
 - **Qué no se guarda:** el importador no pide los hashes de ROMs ni guarda enlaces a ROMs. De cada juego lee solo su ID, título, consola e icono.
 
-Antes de publicar la demo hay que confirmar con RetroAchievements (canal `#coders` de su Discord) que sus términos permiten guardar y mostrar estos datos en una app pública.
+**Contra la base de Render:** el importador funciona igual con la URL externa que da Render (`postgresql://...?sslmode=require`, gracias a la conversión de `DATABASE_URL`) y sin `APP_ENV`; no tiene ninguna protección que lo impida. `app.dev_user` y `app.seeds.example_games`, en cambio, siguen negándose a trabajar con Render y con bases remotas. Los pasos están en `../docs/despliegue.md`. Los términos de RetroAchievements (https://retroachievements.org/terms) y la política de imágenes de la demo, en el mismo documento.
 
 ## Datos iniciales
 

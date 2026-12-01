@@ -27,15 +27,40 @@ DETAILS_WINDOW_MINUTES = 60
 DETAILS_LOCK_TIMEOUT_SECONDS = 10
 
 
+# Hashes de contraseña (argon2id, 64 MiB cada uno) que pueden calcularse a la vez. Un servidor de
+# 512 MB (Render gratis) no aguanta decenas de hilos con 64 MiB cada uno.
+MAX_CONCURRENT_HASHES = 2
+
+# Esquemas con los que los proveedores (Render, Heroku) entregan la URL de PostgreSQL. SQLAlchemy
+# los interpretaría como psycopg2, que no está instalado: se cambian por el de psycopg 3.
+_POSTGRES_SCHEMES = ("postgresql://", "postgres://")
+_PSYCOPG_SCHEME = "postgresql+psycopg://"
+
+
+def normalize_database_url(url: str) -> str:
+    """Cambia solo el esquema `postgresql://` o `postgres://` por `postgresql+psycopg://`.
+
+    Se quitan los espacios de los extremos (un pegado con espacio o salto de línea) y el esquema
+    se reconoce sin distinguir mayúsculas. El resto de la URL (usuario, clave, parámetros como
+    `?sslmode=require`) no se toca.
+    """
+    url = url.strip()
+    for scheme in _POSTGRES_SCHEMES:
+        if url[: len(scheme)].lower() == scheme:
+            return _PSYCOPG_SCHEME + url[len(scheme) :]
+    return url
+
+
 @dataclass(frozen=True)
 class Settings:
-    database_url: str
+    # repr=False: la URL lleva la clave de la base y no debe salir en ningún registro.
+    database_url: str = field(repr=False)
 
 
 def get_settings() -> Settings:
     """Lee la configuración de las variables de entorno. No hay valores por defecto con credenciales."""
     try:
-        return Settings(database_url=os.environ["DATABASE_URL"])
+        return Settings(database_url=normalize_database_url(os.environ["DATABASE_URL"]))
     except KeyError:
         raise RuntimeError("Falta la variable de entorno DATABASE_URL.") from None
 

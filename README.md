@@ -71,9 +71,15 @@ La documentación interactiva queda en http://127.0.0.1:8000/docs.
 
 Los tests usan una base de datos desechable y borran sus tablas: no los apuntes a tu base de desarrollo. Cómo ejecutarlos y el resto de la configuración están en [backend/README.md](backend/README.md).
 
+## Demo
+
+Demo de la v0.1: _(la URL se añade al desplegarla)_. Cómo se despliega en Render, cómo importar el catálogo y qué comprobar está en [docs/despliegue.md](docs/despliegue.md).
+
+El catálogo de juegos (títulos, consolas e iconos) viene de [RetroAchievements](https://retroachievements.org). Las carátulas e iconos pertenecen a sus dueños: se enlazan desde su servidor, nunca se copian, y solo sirven para identificar cada juego.
+
 ## Stack previsto
 
 - Backend: FastAPI, PostgreSQL, autenticación con JWT
 - Frontend: React
 - Infraestructura: Docker Compose, GitHub Actions, SonarCloud
-- Despliegue: Render
+- Despliegue: Render (ver [docs/despliegue.md](docs/despliegue.md))
