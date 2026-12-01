@@ -128,6 +128,10 @@ Lo que se probó en local antes de publicar: el YAML con un parser, la orden de 
   | 429 antes del 21 | cualquiera | Todos los visitantes comparten la IP del proxy (no se fía de su cabecera) | Revisar que la IP del proxy esté en `--forwarded-allow-ips` |
 - [ ] En los registros de la API no aparecen líneas de acceso con IP (`--no-access-log`).
 
+La lista queda sin marcar para repetirla en cada despliegue nuevo (por ejemplo, al recrear la base).
+
+**Primer despliegue (2026-12-01).** Comprobado: el Blueprint se aplicó y los tres recursos quedaron en marcha; `/health` responde `{"status":"ok"}`; las cabeceras de seguridad del sitio están presentes; CORS acepta el origen del sitio y el registro y el inicio de sesión funcionan; la importación real cargó 6979 juegos (NES 2115, SNES 1938, Game Boy Advance 1737, Genesis 1189) y la búsqueda devuelve resultados; las imágenes de RetroAchievements cargan, y abrir una ficha con sesión descarga su carátula, año, desarrollador y género; las dos pruebas de la IP dieron 429 en el intento 21 (fila "Correcto" del diagnóstico). Sin comprobar: los registros de la API sin líneas de acceso.
+
 ### Suspensión por inactividad
 
 El web service gratuito se suspende tras 15 minutos sin tráfico y tarda alrededor de un minuto en volver (en local, con 512 MB y 0,1 CPU, desde el arranque del contenedor hasta responder `/health` pasaron unos 28 segundos con la base ya migrada). La primera visita después de un rato puede mostrar "API no disponible" un momento: recarga. Cada despertar vuelve a ejecutar `start.sh`.
