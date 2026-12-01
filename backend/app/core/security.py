@@ -2,11 +2,14 @@
 
 import re
 import secrets
+import threading
 from datetime import UTC, datetime, timedelta
 
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
+
+from app.core.config import MAX_CONCURRENT_HASHES
 
 # Fijado en el servidor: nunca se toma de la cabecera del token que llega.
 JWT_ALGORITHM = "HS256"
@@ -23,13 +26,21 @@ _hasher = PasswordHasher()
 DUMMY_PASSWORD_HASH = _hasher.hash(secrets.token_urlsafe(32))
 
 
+# Cada hash usa 64 MiB. FastAPI ejecuta las rutas síncronas en hasta 40 hilos, y con 512 MB de RAM
+# (Render gratis) unos 5 hashes simultáneos ya acercan el proceso al límite. El semáforo hace que
+# los demás esperen su turno. No cambia los parámetros de argon2: los hashes guardados siguen valiendo.
+_hash_slots = threading.BoundedSemaphore(MAX_CONCURRENT_HASHES)
+
+
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _hash_slots:
+        return _hasher.hash(password)
 
 
 def verify_password(password_hash: str, password: str) -> bool:
     try:
-        return _hasher.verify(password_hash, password)
+        with _hash_slots:
+            return _hasher.verify(password_hash, password)
     except (VerificationError, InvalidHashError):
         return False
 

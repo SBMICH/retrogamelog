@@ -36,8 +36,12 @@ def create_app() -> FastAPI:
     )
 
     @app.get("/health", tags=["sistema"])
-    def health() -> dict[str, str]:
-        """Indica que la API está viva. Lo usará Render para comprobar el servicio."""
+    async def health() -> dict[str, str]:
+        """Indica que la API está viva. Lo usará Render para comprobar el servicio.
+
+        Es `async` a propósito: corre en el bucle de eventos y no en el grupo de 40 hilos, que
+        puede estar ocupado esperando turno para un hash (ver `app/core/security.py`).
+        """
         return {"status": "ok"}
 
     app.include_router(api_router)

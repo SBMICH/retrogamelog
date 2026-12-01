@@ -69,6 +69,22 @@ npm run build
 
 Comprueba los tipos y genera los archivos en `dist/`. Se puede previsualizar con `npm run preview`.
 
+### En producción (Render)
+
+`VITE_API_URL` se lee **al construir**, no al ejecutar: queda escrita en los archivos de `dist/`. Para la demo, el sitio estático `retrogamelog-web` la recibe de Render (`sync: false` en `render.yaml`, la pone el dueño con la URL pública de la API, por ejemplo `https://retrogamelog-api.onrender.com`, sin barra final). Cambiarla en Render solo surte efecto con un build nuevo ("Save, rebuild, and deploy"). Si no se define, el build usa `http://127.0.0.1:8000`, que en producción no funciona. Para comprobarlo en local:
+
+```powershell
+$env:VITE_API_URL = "https://ejemplo.onrender.com"
+npm run build
+Remove-Item Env:VITE_API_URL
+```
+
+En `dist/` debe aparecer esa URL y no `127.0.0.1:8000`. El enrutado es por `#`, así que el sitio estático no necesita reglas de reescritura. Los pasos completos están en [`../docs/despliegue.md`](../docs/despliegue.md).
+
+### Pie del sitio
+
+Todas las pantallas llevan un pie (`<footer>` en `src/App.tsx`, estilo `.site-footer`) con la fuente de los datos ("Datos e imágenes de juegos: RetroAchievements", enlazado a https://retroachievements.org), el aviso de que las carátulas e iconos pertenecen a sus dueños y el enlace "Pedir la retirada de una imagen", que lleva a los issues del repositorio. Los enlaces externos se abren en la misma pestaña y llevan `rel="noopener noreferrer"`. Sus tests están en `src/pie.test.tsx`.
+
 ## Estructura
 
 ```

@@ -627,6 +627,17 @@ h1, h2 { font-family: var(--font-read); margin: 0; }
   }
 }
 
+/* Pie común a todas las pantallas: fuente de los datos y retirada de imágenes. */
+.site-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.site-footer p { margin: 0 0 0.35rem; }
+
 /* Estadísticas: barras simples con colores del tema. */
 .stat-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
 .stat-list li {
